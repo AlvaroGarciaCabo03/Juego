@@ -1,0 +1,74 @@
+# Bases del juego
+
+Documento vivo. Separamos lo confirmado de las propuestas: una idea no pasa a ser requisito hasta que el creador la acepte.
+
+## Concepto confirmado
+
+Juego incremental de cocina en primera persona, con estética pixel art de inspiración 16-bit. Stardew Valley sirve como referencia de acabado y ambiente visual, trasladada a una perspectiva distinta y con identidad gráfica propia.
+
+El alcance inicial se limita a tres pantallas. Más adelante se ampliará y refinará el concepto.
+
+## Las tres pantallas
+
+| Pantalla | Elementos confirmados | Función temática |
+| --- | --- | --- |
+| Preparación | Manos, cuchillo, tabla de cortar y encimera o superficie equivalente. | Preparar los ingredientes. |
+| Sartén | Vista de trabajo similar, con manos y sartén, sin cuchillo. | Cocinar. |
+| Cliente | Vista del cliente desde la perspectiva del cocinero. | Contacto con quien recibe la comida; interacción por definir. |
+
+## Dirección visual confirmada
+
+- Pixel art con estética 16-bit.
+- Perspectiva en primera persona.
+- Referencia visual: Stardew Valley; no se presupone su cámara cenital ni sus mecánicas.
+- Las tres vistas deben pertenecer a la misma cocina y compartir estilo.
+
+## Propuestas iniciales, pendientes de aprobación
+
+### P1. Tres vistas fijas dibujadas en 2D
+
+Representar la primera persona con ilustraciones pixel art y animaciones de manos. Cambiar entre las tres estaciones con pestañas o flechas. No hace falta desplazamiento libre para este alcance.
+
+### P2. Bucle principal
+
+Cortar ingredientes → cocinarlos en la sartén → entregar el plato al cliente → cobrar → comprar mejoras → repetir con mayor capacidad o valor por plato.
+
+El carácter incremental vendría de mejorar la producción y las ganancias. No se ha decidido que sea un juego idle, que avance cerrado o que incluya reinicios de prestigio.
+
+### P3. Primera receta muy sencilla
+
+Empezar con una sola receta, por ejemplo verduras salteadas. Permite probar las tres estaciones antes de ampliar el recetario. Ni la receta ni sus ingredientes están confirmados.
+
+### P4. Mejoras visibles
+
+Un cuchillo que permita preparar más cantidad, una sartén con mayor capacidad y platos que generen más ingresos. Mostrar los cambios en los utensilios además de en las cifras.
+
+### P5. Cocina tranquila
+
+Para la primera versión, permitir cocinar sin límite de tiempo ni clientes que abandonen enfadados. La calidad podría dar una bonificación sin convertir cada plato en una prueba de reflejos.
+
+## Decisiones pendientes
+
+- Aprobar, modificar o descartar P1–P5.
+- Interacción: clics, mantener pulsado, gestos o pequeñas acciones con timing.
+- Grado de automatización y cómo se desbloquea.
+- Cómo se reciben pedidos y se entrega la comida.
+- Primera receta y ritmo de progresión.
+- Plataforma y controles objetivo.
+- Nombre, ambientación, paleta y resolución base.
+
+## Preparación técnica
+
+Se han instalado skills locales para Godot 4 en `.agents/skills/`: configuración de proyectos, GDScript, escenas, pruebas, interfaz, guardado y fundamentos 2D. La procedencia y licencia están en `.agents/skills/SOURCES.md`.
+
+La versión concreta de Godot, el lenguaje y la estructura del proyecto se decidirán al preparar el prototipo. Este documento no implica que exista ya una implementación ni un motor instalado.
+
+## Registro
+
+- 2026-12-04: concepto inicial confirmado y primeras propuestas registradas. Ninguna propuesta P1–P5 está aprobada todavía.
+
+## Primer prototipo visual — 2026-12-04
+
+El creador aprobó la estética del boceto y pidió llevarla a Godot con imágenes estáticas y navegación por los recuadros Tabla, Sartén y Cliente. Implementado en `scenes/kitchen.tscn`, con una sola vista visible cada vez. Las recetas, mejoras y ritmo incremental siguen pendientes de definición; el prototipo no los implementa.
+
+El proyecto usa Godot 4.7.2 y GDScript. El uso de las skills descargadas pertinentes para todo trabajo con Godot es una instrucción expresa, recogida en `AGENTS.md`.
