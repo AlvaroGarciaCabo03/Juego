@@ -12,4 +12,4 @@ Para cualquier trabajo con Godot, leer y aplicar las skills descargadas pertinen
 - Arte 2D: `2d-essentials`.
 - Persistencia, cuando se implemente: `save-load`.
 
-Consultar `BASES_DEL_JUEGO.md`. No convertir propuestas de diseño en requisitos aprobados. El prototipo actual muestra imágenes con animación ambiental y permite cambiar entre Tabla, Sartén y Cliente.
+Consultar `BASES_DEL_JUEGO.md`. No convertir propuestas de diseño en requisitos aprobados. El prototipo actual muestra imágenes con animación ambiental, navegación entre Tabla, Sartén y Cliente, y pausa con ajustes persistentes.

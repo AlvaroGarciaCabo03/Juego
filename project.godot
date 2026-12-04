@@ -5,6 +5,9 @@ config/name="Cocina — primer boceto"
 run/main_scene="res://scenes/kitchen.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
+[autoload]
+AppSettings="*res://scripts/settings_store.gd"
+
 [display]
 window/size/viewport_width=1024
 window/size/viewport_height=512

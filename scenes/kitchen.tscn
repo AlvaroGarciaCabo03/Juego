@@ -1,9 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/kitchen.gd" id="1"]
 
 [ext_resource type="Script" path="res://scripts/ambience.gd" id="2"]
 [ext_resource type="Shader" path="res://assets/shaders/ambient.gdshader" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="4"]
 
 [sub_resource type="ShaderMaterial" id="AmbientMaterial"]
 resource_local_to_scene = true
@@ -99,3 +101,5 @@ theme_override_styles/pressed = SubResource("Empty")
 theme_override_styles/hover = SubResource("Hover")
 theme_override_styles/hover_pressed = SubResource("Hover")
 theme_override_styles/focus = SubResource("Focus")
+
+[node name="PauseMenu" parent="." instance=ExtResource("4")]

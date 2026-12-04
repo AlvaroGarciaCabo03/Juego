@@ -80,3 +80,7 @@ El creador pidió buscar e instalar skills de pixel art y dar vida al ambiente. 
 ## Revisión de precisión del pixel art
 
 El creador pidió mayor definición por objeto. Se refina el atlas sin cambiar las tres vistas; se elimina la deformación del fondo y se reemplaza el vapor por clusters independientes. El escalado del juego pasa a ser entero. El arte de manos y cliente continúa sin animación propia.
+
+## Menú de pausa y ajustes
+
+Confirmado por el creador: implementar Reanudar, Ajustes y Salir del juego con funcionamiento habitual. Acceso con Esc y botón Pausa; la cocina se detiene. Ajustes iniciales: tres volúmenes, pantalla completa, sincronización vertical, movimiento ambiental y restablecimiento. Las preferencias se conservan entre sesiones. Salir muestra una confirmación. No se añade todavía un menú de inicio ni guardado de progreso.

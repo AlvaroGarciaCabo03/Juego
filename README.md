@@ -53,3 +53,24 @@ Skills nuevas: [Pixel Art Studio](https://github.com/Gamezxz/pixel-art-studio), 
 Muestra de movimiento renderizada por Godot: [ambiente.mp4](docs/ambiente.mp4) (8 segundos). Decisiones artísticas y límites en [AMBIENT_ART.md](docs/AMBIENT_ART.md).
 
 Revisión visual: ilustraciones refinadas con contornos más definidos y menos textura difusa; se conserva el diseño de las tres estaciones.
+
+
+## Pausa y ajustes
+
+- **Esc** o botón **Pausa**: detener el juego y abrir el menú.
+- **Reanudar**: volver a la misma estación; **Esc** también reanuda desde el menú principal de pausa.
+- **Ajustes**: volumen general, música, efectos, pantalla completa, sincronización vertical y movimiento ambiental. Se aplican y guardan automáticamente en `user://settings.cfg`.
+- **Restablecer**: recuperar los valores iniciales.
+- **Salir del juego**: pedir confirmación antes de cerrar. **Cancelar** o **Esc** vuelve al menú de pausa.
+- **Tab**, flechas y **Enter/Espacio** permiten manejar el menú con teclado. **Esc** desde Ajustes vuelve a Pausa.
+
+La cocina y el ambiente se detienen mientras el menú permanece operativo. Los buses de volumen están preparados para el futuro audio; todavía no hay pistas ni efectos sonoros en el prototipo. Los ajustes son independientes de una futura partida guardada.
+
+Pruebas del menú (usar una carpeta XDG_DATA_HOME de prueba para no cambiar las preferencias personales):
+
+```sh
+XDG_DATA_HOME=/tmp/juego-menu-tests godot --headless --path . --script res://tests/pause_smoke.gd
+XDG_DATA_HOME=/tmp/juego-menu-tests godot --headless --path . --script res://tests/quit_smoke.gd
+```
+
+Interfaz: `scenes/pause_menu.tscn` y `scripts/pause_menu.gd`; preferencias: `scripts/settings_store.gd` (autoload AppSettings). Fuente Pixelify Sans de Google Fonts bajo licencia OFL incluida en `assets/fonts/OFL.txt`.
