@@ -72,3 +72,7 @@ La versión concreta de Godot, el lenguaje y la estructura del proyecto se decid
 El creador aprobó la estética del boceto y pidió llevarla a Godot con imágenes estáticas y navegación por los recuadros Tabla, Sartén y Cliente. Implementado en `scenes/kitchen.tscn`, con una sola vista visible cada vez. Las recetas, mejoras y ritmo incremental siguen pendientes de definición; el prototipo no los implementa.
 
 El proyecto usa Godot 4.7.2 y GDScript. El uso de las skills descargadas pertinentes para todo trabajo con Godot es una instrucción expresa, recogida en `AGENTS.md`.
+
+## Ambiente en standby — 2026-12-04
+
+El creador pidió buscar e instalar skills de pixel art y dar vida al ambiente. Se añaden vapor suave en la sartén, oscilación de luz en faroles, variación de la llama y motas de polvo. Se conserva el arte aprobado y la navegación. No se animan todavía las manos ni el cliente.

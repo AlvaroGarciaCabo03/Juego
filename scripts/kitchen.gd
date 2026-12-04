@@ -1,5 +1,5 @@
 extends Control
-## Three fixed first-person views. The artwork contains the navigation labels;
+## Three first-person views with ambient idle motion. The artwork contains the navigation labels;
 ## actual Godot buttons provide click, keyboard focus and hover interactions.
 
 const ART: Texture2D = preload("res://assets/kitchen_concept.png")
@@ -23,6 +23,7 @@ func show_station(index: int) -> void:
 	if index < 0 or index >= STATIONS.size():
 		return
 	current_station = index
+	$Ambience.select_station(index)
 	var panel_height: float = ART.get_height() / 3.0
 	panel_texture.region = Rect2(0, index * panel_height, ART.get_width(), panel_height)
 	for child_index: int in range(navigation.get_child_count()):

@@ -16,3 +16,11 @@ Skills instaladas:
 - godot-ui
 - save-load
 - 2d-essentials
+
+## Pixel Art Studio
+
+Fuente: https://github.com/Gamezxz/pixel-art-studio
+Commit: f8c246635c4621a6c2b427833149afdc3dc3c719
+Licencia: MIT, incluida en `pixel-art-studio/LICENSE`. Se incluyen SKILL.md, referencias y herramientas; no se han ejecutado instaladores.
+
+Se añade `shader-basics` de la misma revisión de GodotPrompter indicada arriba.
