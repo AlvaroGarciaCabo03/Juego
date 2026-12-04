@@ -76,3 +76,7 @@ El proyecto usa Godot 4.7.2 y GDScript. El uso de las skills descargadas pertine
 ## Ambiente en standby — 2026-12-04
 
 El creador pidió buscar e instalar skills de pixel art y dar vida al ambiente. Se añaden vapor suave en la sartén, oscilación de luz en faroles, variación de la llama y motas de polvo. Se conserva el arte aprobado y la navegación. No se animan todavía las manos ni el cliente.
+
+## Revisión de precisión del pixel art
+
+El creador pidió mayor definición por objeto. Se refina el atlas sin cambiar las tres vistas; se elimina la deformación del fondo y se reemplaza el vapor por clusters independientes. El escalado del juego pasa a ser entero. El arte de manos y cliente continúa sin animación propia.

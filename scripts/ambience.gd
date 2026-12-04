@@ -36,22 +36,29 @@ func _draw() -> void:
 	# Four barely visible dust clusters, confined to background light, never the UI.
 	for i: int in range(4):
 		var phase: float = fposmod(t / 12.0 + i * 0.25, 1.0)
-		var x: float = 116.0 + i * 230.0 + round(sin(phase * TAU) * 9.0)
-		var y: float = 182.0 - round(phase * 52.0)
+		var x: float = 116.0 + i * 230.0 + floor(sin(phase * TAU) * 4.0) * 2.0
+		var y: float = 182.0 - floor(phase * 26.0) * 2.0
 		var opacity: float = sin(phase * PI) * 0.22
 		draw_rect(Rect2(x, y, 2, 2), Color(0.98, 0.84, 0.58, opacity))
 	if station == 1:
 		_draw_steam(t)
 
 func _draw_steam(t: float) -> void:
-	# Three translucent curls rise from the pan in staggered four-second cycles.
-	# The original pale steam remains, with a gentle local shader displacement.
+	# Connected two-pixel clusters, not a string of translucent squares.
+	# Four hand-authored curl silhouettes; animation shifts by whole art pixels.
+	var curls: Array[PackedInt32Array] = [
+		PackedInt32Array([0, 0, 0, 1, 2, 2, 2, 1, 0, -1, -1, 0]),
+		PackedInt32Array([0, 0, 1, 2, 2, 2, 1, 0, -1, -1, 0, 1]),
+		PackedInt32Array([0, 1, 2, 2, 2, 1, 0, -1, -1, 0, 1, 1]),
+		PackedInt32Array([0, 0, 1, 1, 0, -1, -1, 0, 1, 2, 2, 1])
+	]
 	for wisp: int in range(3):
 		var progress: float = fposmod(t / 4.0 + wisp / 3.0, 1.0)
-		var base := Vector2(464 + wisp * 40, 305 - round(progress * 91.0))
-		var fade: float = sin(progress * PI) * 0.20
-		for segment: int in range(10):
-			var bend: float = round(sin(segment * 0.48 + progress * TAU) * 6.0)
-			var at: Vector2 = base + Vector2(bend, -segment * 3)
-			var alpha: float = fade * sin((segment + 1) / 11.0 * PI)
+		var shape: PackedInt32Array = curls[(int(t * 4.0) + wisp) % 4]
+		var origin := Vector2(464 + wisp * 40, 312 - floor(progress * 30.0) * 2)
+		var alpha: float = 0.38 if progress < 0.65 else 0.22
+		if progress < 0.08 or progress > 0.92:
+			alpha = 0.10
+		for row: int in range(shape.size()):
+			var at: Vector2 = origin + Vector2(shape[row] * 2, -row * 4)
 			draw_rect(Rect2(at, Vector2(4, 4)), Color(0.92, 0.86, 0.72, alpha))

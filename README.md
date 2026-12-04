@@ -40,12 +40,16 @@ La prueba envía seis clics reales al sistema GUI de Godot, comprueba los tres r
 - `BASES_DEL_JUEGO.md`: concepto y propuestas pendientes.
 - `AGENTS.md`: uso obligatorio de las skills pertinentes al trabajar con Godot.
 
-Las manos, utensilios, cliente, monedas y etiquetas forman parte de imágenes estáticas; los recuadros inferiores tienen botones de Godot encima. El ambiente incluye vapor ascendente, movimiento localizado del vapor dibujado, luz cálida que parpadea suavemente y cuatro motas de polvo. La sartén también tiene una variación leve de la llama azul. No hay mecánicas de cocina ni economía.
+Las manos, utensilios, cliente, monedas y etiquetas forman parte de imágenes estáticas; los recuadros inferiores tienen botones de Godot encima. El ambiente incluye vapor ascendente, luz cálida que parpadea suavemente y cuatro motas de polvo. La sartén también tiene una variación leve de la llama azul. No hay mecánicas de cocina ni economía.
 
 ## Animación ambiental
 
-`Ambience` es una capa independiente que no recibe clics. `scripts/ambience.gd` mantiene poses a 8 fps, coordenadas enteras y ciclos de 24 segundos. `assets/shaders/ambient.gdshader` limita los efectos a regiones concretas de cada pantalla y respeta los botones y las manos. Desactivar `motion_enabled` en el nodo Ambience congela el ambiente. No requiere plugins, Python ni servicios externos para jugar.
+`Ambience` es una capa independiente que no recibe clics. `scripts/ambience.gd` mantiene poses a 8 fps, coordenadas enteras y ciclos de 24 segundos. `assets/shaders/ambient.gdshader` limita los cambios de luz a los faroles y al fuego. No deforma la ilustración. El vapor es una capa de clusters independiente. La ventana inicial usa la resolución nativa 1024 × 512 y el escalado es entero, para evitar píxeles desiguales.
+
+Desactivar `motion_enabled` en el nodo Ambience congela el ambiente. No requiere plugins, Python ni servicios externos para jugar.
 
 Skills nuevas: [Pixel Art Studio](https://github.com/Gamezxz/pixel-art-studio), para paleta, clusters y timing, y `shader-basics` de GodotPrompter para el shader de Godot. Los efectos están implementados en GDScript/shader conservando el bitmap aprobado, sin ejecutar las herramientas Python de la skill.
 
 Muestra de movimiento renderizada por Godot: [ambiente.mp4](docs/ambiente.mp4) (8 segundos). Decisiones artísticas y límites en [AMBIENT_ART.md](docs/AMBIENT_ART.md).
+
+Revisión visual: ilustraciones refinadas con contornos más definidos y menos textura difusa; se conserva el diseño de las tres estaciones.

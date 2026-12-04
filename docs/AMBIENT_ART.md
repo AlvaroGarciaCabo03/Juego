@@ -29,3 +29,16 @@ La prueba de navegación sigue enviando seis clics GUI. La comprobación de rend
 ## Limitaciones
 
 El arte de las manos y el cliente sigue siendo una ilustración fija. La receta y los efectos no responden aún a cocinar o servir; el movimiento es ambiental. El fondo no está separado en capas de sprites editables.
+
+
+## Segunda pasada: mayor definición
+
+Tras la revisión del creador se refina el atlas con generación de imagen guiada por la ilustración aprobada. Se pide conservar composición, colores y botones, y simplificar texturas ambiguas en grupos de píxeles con contornos más claros. El resultado sigue siendo arte generado, no sprites dibujados píxel a píxel a mano.
+
+- Se retira el humo fijo de la ilustración de la sartén.
+- Se elimina por completo el desplazamiento UV que deformaba píxeles del fondo.
+- El vapor se construye con cuatro siluetas de clusters conectados en una retícula de 2 px; el movimiento se hace sobre esa misma retícula.
+- La iluminación usa pasos de intensidad discretos y regiones más ajustadas a los faroles.
+- Ventana inicial de 1024 × 512 y escalado entero de viewport. Las ventanas más grandes pueden tener bandas para conservar el tamaño uniforme de los píxeles.
+
+Esta pasada mejora la definición y separa el vapor; no convierte todavía cada utensilio, mano o personaje en un sprite independiente. Ese desglose sigue pendiente para futuras animaciones de acciones.
