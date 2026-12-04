@@ -1,16 +1,34 @@
-# Cocina — primer prototipo
+# Cocina — primera jornada
 
-Prototipo en Godot 4.7.2 y GDScript. Tres vistas en primera persona con ambiente animado y botones funcionales **Tabla**, **Sartén** y **Cliente**. Empieza en Tabla. También se puede recorrer los botones con Tab y activarlos con Enter o Espacio.
+Juego incremental de cocina en primera persona, en Godot 4.7.2 y GDScript. Conserva las tres estaciones en pixel art: **Tabla**, **Sartén** y **Cliente**.
 
-## Abrir
+## Jugar
 
-Importar `project.godot` en Godot y pulsar **F6** sobre `scenes/kitchen.tscn` o **F5** para ejecutar el proyecto. Por terminal:
+1. Abre `project.godot` en Godot y pulsa **F5**.
+2. Ve a **Cliente** y acepta el pedido.
+3. En **Tabla**, corta hasta completar la preparación.
+4. Ve a **Sartén** y empieza a cocinar. Puedes visitar otras estaciones mientras se cocina.
+5. Da la vuelta cuando lo indique la barra para ganar propina. Es opcional: la comida no se quema.
+6. Cuando esté listo, vuelve a **Cliente** y sirve el plato para cobrar.
+7. Entre pedidos, compra mejoras de cuchillo, sartén o vajilla y acepta el siguiente pedido.
+
+El primer plato necesita cuatro cortes y ocho segundos de cocción y paga 12 monedas, o 15 si se gana la propina. Dos platos básicos permiten comprar el primer cuchillo. Las setas se desbloquean tras cuatro entregas; el arroz, tras doce. La primera meta son 24 platos y después se puede seguir jugando. Los valores son una primera propuesta de balance para probar y ajustar.
+
+El progreso se guarda automáticamente en `user://cooking_progress.json`, con copia de respaldo. Al volver se conserva el pedido, el dinero y el equipo. La cocción no avanza con el juego cerrado. Los ajustes se guardan por separado en `user://settings.cfg`.
+
+## Pausa y ajustes
+
+**Esc** o **Pausa** detiene el juego y abre Reanudar, Ajustes y Salir. Salir pide confirmación. Esc desde Ajustes o la confirmación vuelve a Pausa. Tab, flechas y Enter/Espacio permiten manejar los menús con teclado.
+
+Los ajustes incluyen volumen general, música, efectos, pantalla completa, sincronización vertical, movimiento ambiental y restablecimiento. Las acciones de cocina tienen efectos sonoros originales generados por el juego, en el bus SFX. No hay música de fondo todavía.
+
+## Desarrollo
 
 ```sh
 godot --path .
 ```
 
-En este entorno Cloud, si las carpetas personales no permiten escritura, preparar estas rutas antes de ejecutar el editor, juego o pruebas:
+En Cloud, si las carpetas personales no permiten escritura:
 
 ```sh
 mkdir -p /workspace/.juego-runtime/{cache,data,config}
@@ -20,57 +38,43 @@ export XDG_CONFIG_HOME=/workspace/.juego-runtime/config
 cd /workspace/Juego
 ```
 
-Ejecutar la aplicación desde un terminal del escritorio Cloud para heredar su conexión gráfica. La terminal de automatización admite las pruebas sin pantalla.
+La aplicación gráfica se inicia desde un terminal del escritorio Cloud para heredar su conexión a la pantalla. Las pruebas sin pantalla se pueden lanzar desde la terminal de automatización.
 
-## Validación
+## Pruebas
+
+Importar recursos primero:
 
 ```sh
 godot --headless --path . --editor --import
-godot --headless --path . --script res://tests/navigation_smoke.gd
 ```
 
-La prueba envía seis clics reales al sistema GUI de Godot, comprueba los tres recortes de imagen y la selección de botones, y verifica que clicar el fondo no navega. Devuelve error si falla alguna comprobación.
-
-## Estructura
-
-- `scenes/kitchen.tscn`: imagen y zonas de navegación editables.
-- `scripts/kitchen.gd`: selección de pantalla y recorte del atlas.
-- `assets/kitchen_concept.png`: adaptación del boceto aprobado, generada con IA; tres vistas apiladas de 1024 × 512.
-- `docs/prototype_screenshot.jpg`: captura del prototipo ejecutándose en Godot.
-- `BASES_DEL_JUEGO.md`: concepto y propuestas pendientes.
-- `AGENTS.md`: uso obligatorio de las skills pertinentes al trabajar con Godot.
-
-Las manos, utensilios, cliente, monedas y etiquetas forman parte de imágenes estáticas; los recuadros inferiores tienen botones de Godot encima. El ambiente incluye vapor ascendente, luz cálida que parpadea suavemente y cuatro motas de polvo. La sartén también tiene una variación leve de la llama azul. No hay mecánicas de cocina ni economía.
-
-## Animación ambiental
-
-`Ambience` es una capa independiente que no recibe clics. `scripts/ambience.gd` mantiene poses a 8 fps, coordenadas enteras y ciclos de 24 segundos. `assets/shaders/ambient.gdshader` limita los cambios de luz a los faroles y al fuego. No deforma la ilustración. El vapor es una capa de clusters independiente. La ventana inicial usa la resolución nativa 1024 × 512 y el escalado es entero, para evitar píxeles desiguales.
-
-Desactivar `motion_enabled` en el nodo Ambience congela el ambiente. No requiere plugins, Python ni servicios externos para jugar.
-
-Skills nuevas: [Pixel Art Studio](https://github.com/Gamezxz/pixel-art-studio), para paleta, clusters y timing, y `shader-basics` de GodotPrompter para el shader de Godot. Los efectos están implementados en GDScript/shader conservando el bitmap aprobado, sin ejecutar las herramientas Python de la skill.
-
-Muestra de movimiento renderizada por Godot: [ambiente.mp4](docs/ambiente.mp4) (8 segundos). Decisiones artísticas y límites en [AMBIENT_ART.md](docs/AMBIENT_ART.md).
-
-Revisión visual: ilustraciones refinadas con contornos más definidos y menos textura difusa; se conserva el diseño de las tres estaciones.
-
-
-## Pausa y ajustes
-
-- **Esc** o botón **Pausa**: detener el juego y abrir el menú.
-- **Reanudar**: volver a la misma estación; **Esc** también reanuda desde el menú principal de pausa.
-- **Ajustes**: volumen general, música, efectos, pantalla completa, sincronización vertical y movimiento ambiental. Se aplican y guardan automáticamente en `user://settings.cfg`.
-- **Restablecer**: recuperar los valores iniciales.
-- **Salir del juego**: pedir confirmación antes de cerrar. **Cancelar** o **Esc** vuelve al menú de pausa.
-- **Tab**, flechas y **Enter/Espacio** permiten manejar el menú con teclado. **Esc** desde Ajustes vuelve a Pausa.
-
-La cocina y el ambiente se detienen mientras el menú permanece operativo. Los buses de volumen están preparados para el futuro audio; todavía no hay pistas ni efectos sonoros en el prototipo. Los ajustes son independientes de una futura partida guardada.
-
-Pruebas del menú (usar una carpeta XDG_DATA_HOME de prueba para no cambiar las preferencias personales):
+Usar `XDG_DATA_HOME=/tmp/juego-test-data` para ejecutar pruebas sin modificar una partida personal. Prueba del ciclo jugable y regresiones de navegación, pausa y salida:
 
 ```sh
-XDG_DATA_HOME=/tmp/juego-menu-tests godot --headless --path . --script res://tests/pause_smoke.gd
-XDG_DATA_HOME=/tmp/juego-menu-tests godot --headless --path . --script res://tests/quit_smoke.gd
+godot --headless --path . --script res://tests/gameplay_smoke.gd
+godot --headless --path . --script res://tests/navigation_smoke.gd
+godot --headless --path . --script res://tests/pause_smoke.gd
+godot --headless --path . --script res://tests/quit_smoke.gd
 ```
 
-Interfaz: `scenes/pause_menu.tscn` y `scripts/pause_menu.gd`; preferencias: `scripts/settings_store.gd` (autoload AppSettings). Fuente Pixelify Sans de Google Fonts bajo licencia OFL incluida en `assets/fonts/OFL.txt`.
+Cada prueba termina con código distinto de cero cuando falla; hay que revisar también los errores de Godot. Las pruebas de navegación envían eventos GUI de ratón, no solo señales de botones.
+
+## Archivos
+
+- `scenes/kitchen.tscn` y `scripts/kitchen.gd`: escena principal y navegación.
+- `scripts/game_session.gd`: pedidos, recetas, reloj, dinero, mejoras y guardado.
+- `scripts/gameplay_ui.gd`: interfaz de la jornada.
+- `scripts/game_audio.gd`: efectos sonoros sintetizados originales.
+- `scripts/ambience.gd` y `assets/shaders/ambient.gdshader`: ambiente de la cocina.
+- `scenes/pause_menu.tscn`, `scripts/pause_menu.gd` y `scripts/settings_store.gd`: pausa y preferencias.
+- `docs/GAMEPLAY_DESIGN.md`: reglas y criterios de aceptación de la jornada.
+- `BASES_DEL_JUEGO.md`: bases y evolución del concepto.
+- `AGENTS.md`: skills obligatorias y reparto automático de trabajo entre modelos.
+
+## Arte y alcance
+
+El atlas `assets/kitchen_concept.png` adapta el boceto aprobado mediante generación de imagen. Las manos, los utensilios y el cliente siguen siendo parte de las ilustraciones de las tres vistas. El ambiente y la interfaz se dibujan en capas separadas; todavía no hay animaciones completas del personaje ni imágenes distintas por receta. El escalado del viewport es entero para mantener píxeles uniformes.
+
+La fuente Pixelify Sans procede de Google Fonts bajo la licencia OFL incluida en `assets/fonts/OFL.txt`. Las skills instaladas y sus licencias están documentadas en `.agents/skills/SOURCES.md`. No se requieren plugins, cuentas ni servicios externos para jugar.
+
+Capturas de la jornada: [Tabla](docs/jornada-tabla.png), [Sartén](docs/jornada-sarten.png), [Cliente y mejoras](docs/jornada-cliente.png).

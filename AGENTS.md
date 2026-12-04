@@ -7,12 +7,13 @@ Para cualquier trabajo con Godot, leer y aplicar las skills descargadas pertinen
 - Escenas: `scene-organization`.
 - Interfaz y navegación: `godot-ui`.
 - Pruebas: `godot-testing`.
+- Audio: `audio-system`.
 - Pixel art y animación: `pixel-art-studio` (paletas, clusters y timing).
 - Shaders: `shader-basics`.
 - Arte 2D: `2d-essentials`.
 - Persistencia, cuando se implemente: `save-load`.
 
-Consultar `BASES_DEL_JUEGO.md`. No convertir propuestas de diseño en requisitos aprobados. El prototipo actual muestra imágenes con animación ambiental, navegación entre Tabla, Sartén y Cliente, y pausa con ajustes persistentes.
+Consultar `BASES_DEL_JUEGO.md`. No convertir propuestas de diseño en requisitos aprobados. La versión actual conserva las tres vistas, el ambiente y la pausa, y añade una primera jornada jugable de pedidos, preparación, cocción, servicio y mejoras. El diseño de esta iteración está en `docs/GAMEPLAY_DESIGN.md`.
 
 ## Coordinación automática de modelos
 

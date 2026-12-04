@@ -7,6 +7,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [autoload]
 AppSettings="*res://scripts/settings_store.gd"
+GameAudio="*res://scripts/game_audio.gd"
 
 [display]
 window/size/viewport_width=1024

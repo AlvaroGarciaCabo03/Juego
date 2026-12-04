@@ -84,3 +84,18 @@ El creador pidió mayor definición por objeto. Se refina el atlas sin cambiar l
 ## Menú de pausa y ajustes
 
 Confirmado por el creador: implementar Reanudar, Ajustes y Salir del juego con funcionamiento habitual. Acceso con Esc y botón Pausa; la cocina se detiene. Ajustes iniciales: tres volúmenes, pantalla completa, sincronización vertical, movimiento ambiental y restablecimiento. Las preferencias se conservan entre sesiones. Salir muestra una confirmación. No se añade todavía un menú de inicio ni guardado de progreso.
+
+
+## Primera jornada jugable
+
+El creador encarga diseñar e implementar el juego a partir de estas bases. Las decisiones siguientes se toman para esta primera versión jugable y pueden ajustarse tras probarla; no se atribuyen a una aprobación anterior de los valores concretos.
+
+- Un pedido activo: aceptar en Cliente, cortar en Tabla, cocinar en Sartén y servir en Cliente.
+- Tres recetas con desbloqueos por platos servidos: verduras, setas y arroz.
+- Dar la vuelta durante la zona indicada de cocción añade propina. No se quema la comida y no hay clientes que abandonen.
+- Dinero y seis compras de equipo: dos niveles de cuchillo, sartén y vajilla.
+- Primera meta de 24 platos; después se puede seguir jugando.
+- Progreso guardado entre sesiones, independiente de los ajustes. El tiempo de cocción no avanza durante la pausa ni con el juego cerrado.
+- Efectos sonoros cortos para acciones válidas, mediante el bus Efectos de los ajustes.
+
+Reglas, precios, duración base y criterios de aceptación en `docs/GAMEPLAY_DESIGN.md`. El arte aprobado se conserva; las ilustraciones de las manos y el cliente no se convierten en personajes totalmente animados en esta iteración.

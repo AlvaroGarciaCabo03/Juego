@@ -24,3 +24,5 @@ Commit: f8c246635c4621a6c2b427833149afdc3dc3c719
 Licencia: MIT, incluida en `pixel-art-studio/LICENSE`. Se incluyen SKILL.md, referencias y herramientas; no se han ejecutado instaladores.
 
 Se añade `shader-basics` de la misma revisión de GodotPrompter indicada arriba.
+
+Se añade `audio-system` de la misma revisión de GodotPrompter indicada arriba para efectos de acciones del juego.
