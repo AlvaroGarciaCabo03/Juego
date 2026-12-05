@@ -117,3 +117,7 @@ El creador pide llevar la prueba de ingredientes y técnicas al juego nativo de 
 La vista única muestra tomate y cebolla, tabla, sartén, resultado del plato, monedas, raciones, turnos y recetario. Se conserva el estilo cálido y el menú de pausa. No hay clientes, mapas ni árbol de mejoras en esta prueba.
 
 Se mantienen las reglas de la prueba: ensalada conocida (2 monedas, 1 turno), sartén por 4 monedas tras dos ensaladas, sofrito oculto hasta probar la sartén (3 monedas, 2 turnos). Hay un ensayo opcional separado y dos rondas con presupuestos 2 raciones/2 turnos y 1 ración/2 turnos. Las raciones son mezclas de tomate y cebolla. Avanzar con sobrantes y reiniciar siempre es posible. El modo muestra se abre manualmente y no descubre recetas ni cambia el saldo real. El diseño técnico está en `docs/TECHNIQUE_DESIGN.md`.
+
+## Regreso a la jornada rítmica
+
+El creador confirma que prefiere los minijuegos rítmicos. La jornada de Cuchillo y Sartén vuelve a ser el flujo principal de Godot, con servicio, cobro y mejoras al terminar. Su diseño se recoge en `docs/RHYTHM_DESIGN.md`. El prototipo de técnicas queda como alternativa.

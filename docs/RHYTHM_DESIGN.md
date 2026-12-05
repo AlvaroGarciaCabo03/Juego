@@ -1,5 +1,3 @@
-> Diseño histórico. El prototipo activo de Godot se describe en [TECHNIQUE_DESIGN.md](TECHNIQUE_DESIGN.md).
-
 # Jornada rítmica
 
 El creador pide una jornada dividida en dos turnos iguales de cuchillo y sartén, dos minijuegos sincronizados a la música, un servicio cuyo valor dependa de la ejecución y un árbol de mejoras que se abra después del cobro. La duración, los patrones y los precios siguientes son decisiones de diseño para probar esta iteración.

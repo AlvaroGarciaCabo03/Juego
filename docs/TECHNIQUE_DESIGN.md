@@ -1,10 +1,12 @@
 # Tomate y cebolla
 
+> Prototipo alternativo en `scenes/technique_kitchen.tscn`. El flujo activo se describe en [Jornada rítmica](RHYTHM_DESIGN.md).
+
 Una ración contiene un tomate y una cebolla. Al cortarlos en la tabla se obtiene una ensalada. Al cocinarlos en la sartén se descubre un sofrito. El jugador elige en qué gastar su despensa y sus turnos. Las dos rondas plantean decisiones distintas. Con dos raciones, dos ensaladas pagan más que un sofrito. Con una sola ración, el sofrito aprovecha los dos turnos y paga más que la ensalada.
 
 ## En la cocina
 
-La escena principal de Godot encuadra una sola encimera en primera persona a 1024 × 512. La ilustración de Tabla del atlas aporta el fondo de la cocina. Su antigua botonera dibujada queda fuera de la zona visible. Sobre la encimera se distinguen los ingredientes enteros, la ensalada de gajos y aros y el sofrito dorado de la sartén.
+La escena del prototipo encuadra una sola encimera en primera persona a 1024 × 512. La ilustración de Tabla del atlas aporta el fondo de la cocina. Su antigua botonera dibujada queda fuera de la zona visible. Sobre la encimera se distinguen los ingredientes enteros, la ensalada de gajos y aros y el sofrito dorado de la sartén.
 
 El nombre de la fase, las monedas, las raciones y los turnos permiten decidir de un vistazo. Cada pulsación de una técnica prepara un plato completo y acredita su importe en el acto. El resultado presenta el nombre del plato y el cobro con una breve animación. El jugador decide cuánto tiempo mirar el plato y cuándo continuar. Los botones admiten teclado y ratón. Pausa y Ajustes conservan los controles de la cocina.
 
