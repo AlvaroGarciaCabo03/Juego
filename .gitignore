@@ -1,2 +1,5 @@
 .godot/
 exports/
+
+# Documentation screenshots are not runtime assets.
+docs/*.png.import

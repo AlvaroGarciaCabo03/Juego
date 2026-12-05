@@ -1,44 +1,35 @@
-# Cocina — prueba de jornada rítmica
+# Cocina — ingredientes y técnicas (Godot)
 
-Prototipo en Godot 4.7.2 y GDScript. La jornada ahora consiste en dos minijuegos distintos que siguen una pista original a **100 BPM**. Las mejoras se compran después de trabajar y servir.
+Prototipo **nativo de Godot 4.7.2**, en español y en una sola vista. La idea activa es comprobar cómo los mismos ingredientes —tomate y cebolla— producen platos diferentes al cambiar de técnica. No se ejecuta ningún HTML dentro de Godot.
 
-## Jugar
+## Abrir y jugar
 
-1. Importa `project.godot` en Godot y pulsa **F5**.
-2. Inicia una jornada y escucha los cuatro pulsos de entrada.
-3. **Cuchillo:** pulsa **Espacio** o el botón de corte cuando las notas lleguen a la marca.
-4. **Sartén:** alterna **A / D**, **← / →** o los botones izquierdo/derecho siguiendo las señales.
-5. Al acabar, **Sirve y cobra**. El resultado de ambos minijuegos determina los platos y el dinero.
-6. Revisa el árbol de mejoras y empieza otra jornada.
+Abre `project.godot` en Godot y pulsa **F5**. La escena principal es `scenes/technique_kitchen.tscn`.
 
-La prueba dura 21,6 segundos: cuatro pulsos de entrada y dos mitades de 16 pulsos, de 9,6 segundos cada una. Cada mitad tiene ocho notas. Las notas no se pueden puntuar varias veces; mantener una tecla no sustituye a seguir el ritmo. Una dirección equivocada en Sartén consume esa nota.
+1. Prepara dos ensaladas en la **Tabla**. Cada una usa una ración y un turno, y se vende por dos monedas.
+2. Compra la **Sartén** por cuatro monedas.
+3. Puedes probarla con una ración de ensayo o pasar directamente a las rondas. Su resultado permanece oculto hasta usarla.
+4. Cada ronda muestra raciones y turnos. Elige una técnica y avanza cuando quieras, incluso con recursos sobrantes.
+5. Al terminar puedes consultar tus platos y cobros por ronda y **Reiniciar partida**.
 
-Un acierto Perfecto da dos puntos y uno Bueno da uno. Los platos dependen de la puntuación menor de las dos estaciones, por lo que las dos importan. Una jornada sin aciertos no da dinero; una jornada perfecta da cuatro platos y, sin mejoras, 40 monedas contando propinas.
+Una ración contiene tomate y cebolla. La primera ronda tiene dos raciones y dos turnos; la segunda, una ración y dos turnos. No hay reloj ni pulsaciones rítmicas. Preparar un plato es una acción completa. Las animaciones son únicamente visuales y no consumen recursos.
 
-## Mejoras y guardado
+El recetario comienza con una receta y añade la segunda solo al descubrirla. **Modo muestra** es una secuencia manual de diez segundos, independiente de la partida. Se puede repetir o cerrar sin alterar ingredientes, monedas ni recetas conocidas. Contiene los dos resultados, así que conviene usarlo después de probar o para grabarlo.
 
-El árbol tiene tres ramas con dos niveles. Cada segundo nivel exige el primero:
+## Pausa y ajustes
 
-- **Cuchillo:** aumenta ligeramente la ventana de acierto Bueno.
-- **Sartén:** aumenta la ventana de acierto Bueno de sus volteos.
-- **Vajilla:** aumenta el ingreso por plato.
+**Esc** o **Pausa** abre Reanudar, Ajustes y Salir con confirmación. La pausa detiene las animaciones y la muestra. Tab, flechas y Enter/Espacio permiten manejar los menús. Los ajustes de volumen, pantalla y movimiento ambiental conservan su funcionamiento.
 
-Las compras solo están disponibles después de servir y cobrar. Los ajustes siguen en `user://settings.cfg`. El progreso rítmico usa `user://rhythm_progress.json`; el antiguo `cooking_progress.json` permanece intacto y no se utiliza para esta prueba. Cerrar a mitad del trabajo descarta esa ejecución sin cobrar y conserva el progreso anterior. Una jornada terminada pendiente de servicio se puede recuperar y cobrar una vez.
+La sesión de esta prueba se reinicia al abrir el juego o pulsar Reiniciar. No modifica los archivos guardados de las anteriores jornadas de cocina o ritmo. `index.html` y las antiguas escenas se conservan como antecedentes y no son la entrada del juego.
 
-## Pausa y audio
-
-**Esc** o **Pausa** detiene juego y música. Reanudar conserva el mismo punto de la frase. Desde Ajustes o la confirmación de salida, Esc vuelve al menú de pausa. Los ajustes incluyen tres volúmenes, pantalla completa, sincronización vertical y movimiento ambiental.
-
-La pista usa el bus Música y los sonidos de acciones, Efectos. El reloj se obtiene del audio y compensa la latencia de salida. Sin dispositivo de audio se usa el reloj del juego y las señales visuales. Silenciar la música no altera las reglas. Pista y sintetizador original: `assets/audio/README.md`.
-
-## Desarrollo y pruebas
+## Desarrollo y comprobaciones
 
 ```sh
 godot --headless --path . --editor --import
 godot --path .
 ```
 
-En Cloud, preparar carpetas escribibles si hace falta:
+En Cloud, si hacen falta rutas escribibles:
 
 ```sh
 mkdir -p /workspace/.juego-runtime/{cache,data,config}
@@ -48,21 +39,23 @@ export XDG_CONFIG_HOME=/workspace/.juego-runtime/config
 cd /workspace/Juego
 ```
 
-Para las pruebas, utilizar `XDG_DATA_HOME=/tmp/juego-test-data` para no tocar una partida personal:
+Prueba del flujo nativo, con datos de ajustes aislados:
 
 ```sh
-godot --headless --path . --script res://tests/gameplay_smoke.gd
-godot --headless --path . --script res://tests/navigation_smoke.gd
-godot --headless --path . --script res://tests/pause_smoke.gd
-godot --headless --path . --script res://tests/quit_smoke.gd
+XDG_DATA_HOME=/tmp/juego-technique-tests godot --headless --path . --script res://tests/technique_smoke.gd
 ```
 
-Cada prueba debe terminar con código 0 y sin errores de Godot. Las pruebas de interacción envían eventos GUI y de teclado; el modelo permite ensayar juicios y límites de tiempo de forma determinista.
+Los smoke anteriores de navegación, pausa, salida y ritmo siguen en `tests/` como regresiones de sus escenas. Para ejecutar la nueva experiencia se usa la nueva prueba, no el HTML.
 
-## Referencias y alcance
+## Estructura
 
-El diseño actual está en `docs/RHYTHM_DESIGN.md`. `docs/GAMEPLAY_DESIGN.md` conserva la primera propuesta de pedidos como histórico. `BASES_DEL_JUEGO.md` registra los cambios del creador y `AGENTS.md` define las skills obligatorias y la coordinación entre modelos.
+- `scripts/technique_session.gd`: fases, recetas, recursos y resumen.
+- `scripts/technique_kitchen.gd` y `scripts/technique_ui.gd`: integración e interfaz.
+- `scripts/technique_plate.gd`: ingredientes y dos platos dibujados por Godot, aparición y celebración.
+- `scenes/technique_kitchen.tscn`: vista única y menús existentes.
+- `docs/TECHNIQUE_DESIGN.md`: contrato de esta versión y comprobaciones.
+- `AGENTS.md`: skills y coordinación de modelos.
 
-Se conserva la ilustración aprobada de Tabla, Sartén y Cliente. Los minijuegos, indicadores y árbol son capas de Godot; las manos y el cliente aún no tienen animaciones completas propias. La fuente Pixelify Sans usa la licencia OFL incluida. El juego no requiere plugins, cuentas ni servicios externos.
+Se reutilizan la paleta cálida, Pixelify Sans (licencia OFL incluida) y la pausa del juego. No hay clientes, mapas ni árbol de mejoras en el flujo actual. La presentación está hecha con nodos, dibujo y código nativo de Godot, sin navegador incrustado ni dependencias nuevas.
 
-Capturas de la prueba: [Cuchillo](docs/ritmo-cuchillo.png), [Sartén](docs/ritmo-sarten.png), [Servicio](docs/ritmo-cierre.png), [Árbol de mejoras](docs/ritmo-arbol.png).
+Captura de la escena nativa: [Inicio](docs/tecnicas-inicio.png).

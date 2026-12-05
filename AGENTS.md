@@ -13,7 +13,7 @@ Para cualquier trabajo con Godot, leer y aplicar las skills descargadas pertinen
 - Arte 2D: `2d-essentials`.
 - Persistencia, cuando se implemente: `save-load`.
 
-Consultar `BASES_DEL_JUEGO.md`. No convertir propuestas de diseño en requisitos aprobados. La versión actual conserva las tres vistas, el ambiente y la pausa. El ciclo vigente es una jornada rítmica: cuenta de entrada, media jornada de cuchillo, media de sartén, servicio y cobro por rendimiento, y árbol de mejoras solo al finalizar. Consultar `docs/RHYTHM_DESIGN.md`; `docs/GAMEPLAY_DESIGN.md` es histórico.
+Consultar `BASES_DEL_JUEGO.md`. El prototipo activo es nativo de Godot y usa una sola vista para validar tomate + cebolla con técnicas distintas. Tabla → ensalada y sartén → receta inicialmente desconocida. Compra, ensayo opcional, dos rondas por turnos, recetario y modo muestra separado. Diseño actual: `docs/TECHNIQUE_DESIGN.md`. Las jornadas rítmicas y el HTML son versiones anteriores, no el flujo activo. No reintroducir clientes, temporizadores ni mejoras ajenas al experimento.
 
 ## Coordinación automática de modelos
 

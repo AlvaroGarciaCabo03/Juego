@@ -108,3 +108,12 @@ El creador sustituye el ciclo de pedidos por jornadas laborales. Cada jornada se
 Para probar esta dirección se implementa una jornada corta a 100 BPM: cuatro pulsos de entrada, dieciséis de cuchillo y dieciséis de sartén. Las ventanas de acierto, los patrones y los precios son valores de prueba definidos por el equipo, ajustables tras jugar. Reglas y criterios en `docs/RHYTHM_DESIGN.md`.
 
 El progreso económico previo se conserva en su archivo histórico. La prueba rítmica utiliza otro archivo para evitar sobrescribirlo. El antiguo ciclo de aceptar/cortar/cocinar pedidos y comprar entre ellos deja de ser el flujo activo.
+
+
+## Prototipo de técnicas integrado en Godot
+
+El creador pide llevar la prueba de ingredientes y técnicas al juego nativo de Godot. Esta dirección sustituye al ritmo como flujo activo: importa decidir cómo cocinar, no pulsar muchas veces. El HTML anterior queda como antecedente y no se utiliza para ejecutar el juego.
+
+La vista única muestra tomate y cebolla, tabla, sartén, resultado del plato, monedas, raciones, turnos y recetario. Se conserva el estilo cálido y el menú de pausa. No hay clientes, mapas ni árbol de mejoras en esta prueba.
+
+Se mantienen las reglas de la prueba: ensalada conocida (2 monedas, 1 turno), sartén por 4 monedas tras dos ensaladas, sofrito oculto hasta probar la sartén (3 monedas, 2 turnos). Hay un ensayo opcional separado y dos rondas con presupuestos 2 raciones/2 turnos y 1 ración/2 turnos. Las raciones son mezclas de tomate y cebolla. Avanzar con sobrantes y reiniciar siempre es posible. El modo muestra se abre manualmente y no descubre recetas ni cambia el saldo real. El diseño técnico está en `docs/TECHNIQUE_DESIGN.md`.
