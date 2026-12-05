@@ -126,3 +126,13 @@ El creador confirma que prefiere los minijuegos rítmicos. La jornada de Cuchill
 ## Pausa superior y pantalla de mejoras
 
 El creador pide que el acceso a la pausa sea un engranaje en la parte superior. Al entregar el plato y liquidar la jornada, la cocina desaparece y se abre una pantalla propia del árbol de mejoras. Debe mostrar las ramas y requisitos, saldo y resultado de la jornada. «Siguiente jornada» vuelve al cuchillo y comienza otra sesión rítmica. Los precios, efectos, guardados y cálculo del cobro se conservan.
+
+
+## Datos de las versiones de prueba
+
+El creador solicita que cada nueva versión reinicie los datos de partida. La limpieza se aplica automáticamente al primer arranque de una versión nueva, en el ordenador donde se ejecuta el juego. Afecta al progreso (dinero, equipo, jornadas y cobros pendientes), no a las preferencias de volumen y pantalla. La misma versión conserva su progreso al cerrar y volver a abrir. Cada entrega jugable debe llevar un identificador de versión nuevo.
+
+
+### Interacción integrada en la cocina
+
+El cuchillo se mantiene levantado y baja al hacer clic en la tabla o pulsar Espacio. Solo los aciertos rítmicos cortan y separan rodajas. En la sartén se remueve pulsando círculos numerados sobre la comida cuando su aro se cierra, con una cuchara que acompaña el gesto. Se sustituyen los controles A/D de volteo. Ambas mitades conservan la misma música, puntuación y reparto de la jornada.

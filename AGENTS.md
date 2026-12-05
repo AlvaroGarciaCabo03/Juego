@@ -13,7 +13,7 @@ Para cualquier trabajo con Godot, leer y aplicar las skills descargadas pertinen
 - Arte 2D: `2d-essentials`.
 - Persistencia, cuando se implemente: `save-load`.
 
-Consultar `BASES_DEL_JUEGO.md`. El flujo activo de Godot abre `scenes/kitchen.tscn` y presenta una jornada con dos minijuegos sincronizados a la música, primero Cuchillo y después Sartén. El rendimiento de ambos determina los platos y el cobro. Tras entregar y cobrar, el árbol de mejoras se abre en una pantalla independiente y opaca: no debe aparecer sobre el comensal ni junto al HUD de cocina. El engranaje de pausa permanece arriba tanto en cocina como en mejoras. El diseño activo está en `docs/RHYTHM_DESIGN.md`. La prueba de ingredientes y técnicas se conserva como alternativa en `docs/TECHNIQUE_DESIGN.md`, junto con el antecedente HTML.
+Consultar `BASES_DEL_JUEGO.md`. El flujo activo de Godot abre `scenes/kitchen.tscn` y presenta una jornada con dos minijuegos sincronizados a la música, primero Cuchillo y después Sartén. El rendimiento de ambos determina los platos y el cobro. Tras entregar y cobrar, el árbol de mejoras se abre en una pantalla independiente y opaca: no debe aparecer sobre el comensal ni junto al HUD de cocina. El engranaje de pausa permanece arriba tanto en cocina como en mejoras. La interacción activa (cuchillo animado y círculos de remover sobre la comida) está en `docs/INTEGRATED_RHYTHM_DESIGN.md`; el ciclo musical está en `docs/RHYTHM_DESIGN.md`. La prueba de ingredientes y técnicas se conserva como alternativa en `docs/TECHNIQUE_DESIGN.md`, junto con el antecedente HTML.
 
 ## Coordinación automática de modelos
 
@@ -36,3 +36,10 @@ El creador autoriza y solicita delegar automáticamente entre modelos cuando las
 - Usar las versiones actuales disponibles de cada familia. Como referencia para las herramientas de esta sesión: Astra `gpt-6.2-astra`, Sol `gpt-6.2-sol` y Luna `gpt-6-luna`. No inventar identificadores ni sustituir silenciosamente una familia por otra.
 
 Esta es una preferencia de coordinación para el proyecto, no una garantía de que todas las sesiones permitan seleccionar modelos o lanzar subagentes.
+
+
+## Reinicio del progreso por versión
+
+El creador pide empezar desde cero cada vez que se entregue una versión nueva del prototipo. Antes de publicar una entrega jugable, incrementar obligatoriamente `application/config/version` en `project.godot` a un identificador nuevo y estable. No reutilizar el identificador de una entrega anterior. Incluir el cambio en el mismo commit que la entrega y verificar el reinicio.
+
+El autoload `ProgressVersion` compara esta versión al arrancar con el marcador local. Una versión diferente reinicia monedas, jornadas, mejoras y servicio pendiente; abrir de nuevo la misma versión conserva el progreso. Los ajustes de volumen, pantalla y accesibilidad se conservan. No borrar carpetas de usuario ni archivos ajenos: solo se limpian los archivos de progreso conocidos y sus copias/temporales. El marcador de versión de datos es independiente de `SAVE_VERSION`, que describe el esquema JSON.

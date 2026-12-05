@@ -1,17 +1,14 @@
 extends Control
-## Rhythm lanes and cash register, positioned alongside the first-person artwork.
+## Knife timing, station instructions and cash register.
 
 signal start_requested
 signal settle_requested
-signal strike_requested(hit: Session.Hit)
 
 const Session := preload("res://scripts/game_session.gd")
 const TEXT := Color("f6dfb1")
 const GOLD := Color("ffc569")
 const SUCCESS := Color("d5e59d")
 const MISS_COLOR := Color("ff9c88")
-const LEFT_COLOR := Color("8bddcf")
-const RIGHT_COLOR := Color("ffa589")
 const PREVIEW_SECONDS: float = 2.0
 const MARKER_X: float = 44.0
 const COUNT_UNITS: Array[String] = ["", "k", "M", "G", "T", "P"]
@@ -25,21 +22,12 @@ var _station: int = Session.Station.BOARD
 @onready var _activity: Label = %Activity
 @onready var _track: Control = %Track
 @onready var _feedback: Label = %Feedback
-@onready var _chop: Button = %Chop
-@onready var _pan_controls: HBoxContainer = %PanControls
-@onready var _left: Button = %Left
-@onready var _right: Button = %Right
-@onready var _work_area: Button = %WorkArea
 @onready var _status: Label = %Status
 @onready var _save_warning: Label = %SaveWarning
 
 
 func _ready() -> void:
 	action_button.pressed.connect(_request_action)
-	_chop.pressed.connect(strike_requested.emit.bind(Session.Hit.CUT))
-	_work_area.pressed.connect(strike_requested.emit.bind(Session.Hit.CUT))
-	_left.pressed.connect(strike_requested.emit.bind(Session.Hit.LEFT))
-	_right.pressed.connect(strike_requested.emit.bind(Session.Hit.RIGHT))
 	_track.draw.connect(_draw_track)
 
 
@@ -58,10 +46,6 @@ func show_station(station: int) -> void:
 func focus_primary() -> void:
 	if action_button.visible:
 		action_button.grab_focus()
-	elif _chop.visible and not _chop.disabled:
-		_chop.grab_focus()
-	elif _pan_controls.visible:
-		_left.grab_focus()
 
 
 func _refresh() -> void:
@@ -72,19 +56,15 @@ func _refresh() -> void:
 	var counting: bool = _session.phase == Session.Phase.COUNT_IN
 	var chopping: bool = _session.phase == Session.Phase.KNIFE
 	var cooking: bool = _session.phase == Session.Phase.PAN
-	_track.visible = counting or chopping or cooking
-	_feedback.visible = _track.visible
-	_chop.visible = counting or chopping
-	_chop.disabled = counting
-	_pan_controls.visible = cooking
-	_work_area.visible = chopping
+	_track.visible = counting or chopping
+	_feedback.visible = counting or chopping or cooking
 	action_button.hide()
 
 	match _session.phase:
 		Session.Phase.IDLE:
 			_heading.text = "Jornada rítmica"
-			_activity.text = "Tabla: Espacio o clic.\nSartén: A y D o clic."
-			_status.text = "Pulsa al llegar a la línea dorada."
+			_activity.text = "Corta en la tabla y remueve al compás en la sartén."
+			_status.text = ""
 			if _station == Session.Station.BOARD:
 				_show_action("Empezar jornada")
 			else:
@@ -94,10 +74,10 @@ func _refresh() -> void:
 			_activity.text = "Escucha el compás de entrada."
 		Session.Phase.KNIFE:
 			_heading.text = "1 de 2 · Preparación"
-			_activity.text = "Corta al llegar a la línea dorada."
+			_activity.text = "Cuando la nota llegue a la línea dorada, haz clic en la tabla o pulsa Espacio."
 		Session.Phase.PAN:
 			_heading.text = "2 de 2 · Cocción"
-			_activity.text = "Alterna izquierda y derecha al compás."
+			_activity.text = "Haz clic en cada círculo cuando el aro llegue a su borde."
 		Session.Phase.SERVICE:
 			_show_result()
 			_show_action("Servir y cobrar")
@@ -117,7 +97,9 @@ func _refresh_clock() -> void:
 		return
 
 	_feedback.text = ""
-	if _session.elapsed - _session.judgement_time <= 0.55:
+	var is_knife: bool = _session.phase == Session.Phase.KNIFE
+	var completed_note_here: bool = _session.next_note > (0 if is_knife else Session.NOTES_PER_HALF)
+	if completed_note_here and _session.elapsed - _session.judgement_time <= 0.55:
 		match _session.last_judgement:
 			Session.Judgement.PERFECT:
 				_feedback.text = "Perfecto  +2"
@@ -129,7 +111,6 @@ func _refresh_clock() -> void:
 				_feedback.text = "Fallo"
 				_feedback.modulate = MISS_COLOR
 
-	var is_knife: bool = _session.phase == Session.Phase.KNIFE
 	var start_beat: int = Session.COUNT_BEATS if is_knife else Session.PAN_BEAT
 	var points: int = _session.knife_points if is_knife else _session.pan_points
 	_status.text = "%d/%d puntos   ·   Pulso %d/%d" % [
@@ -138,55 +119,35 @@ func _refresh_clock() -> void:
 
 
 func _draw_track() -> void:
-	if not is_instance_valid(_session) or not _session.is_playing():
+	if not is_instance_valid(_session) or not _track.visible:
 		return
 
-	var two_lanes: bool = _session.phase == Session.Phase.PAN
 	var height: float = _track.size.y
 	var width: float = _track.size.x
-	var lane_height: float = floorf((height - 4.0) / 2.0) if two_lanes else height - 12.0
-	var top: float = 0.0 if two_lanes else 6.0
+	var top: float = 6.0
+	var lane_height: float = height - top * 2.0
 	var speed: float = (width - MARKER_X - 9.0) / PREVIEW_SECONDS
-	var note_window: float = _session.note_window(Session.NOTES_PER_HALF if two_lanes else 0)
-	var window_width: float = ceilf(note_window * speed)
+	var window_width: float = ceilf(_session.note_window(0) * speed)
 	var pulsing: bool = fposmod(_session.elapsed, Session.BEAT_SECONDS) < 0.13
 	var marker_color: Color = GOLD if pulsing else Color("bd8c52")
 
-	_draw_lane(top, lane_height, width, window_width, marker_color, "A" if two_lanes else "•")
-	if two_lanes:
-		_draw_lane(top + lane_height + 4.0, lane_height, width, window_width, marker_color, "D")
+	_track.draw_rect(Rect2(0, top, width, lane_height), Color("332016"))
+	_track.draw_rect(Rect2(MARKER_X - window_width, top, window_width * 2.0, lane_height), Color("543627"))
+	_track.draw_rect(Rect2(MARKER_X - 1.0, top, 2.0, lane_height), marker_color)
 
-	var first: int = maxi(_session.next_note, Session.NOTES_PER_HALF) if two_lanes else _session.next_note
-	var finish: int = Session.TOTAL_NOTES if two_lanes else Session.NOTES_PER_HALF
-	for index: int in range(first, finish):
+	for index: int in range(_session.next_note, Session.NOTES_PER_HALF):
 		var approach: float = _session.note_time(index) - _session.elapsed
 		if approach > PREVIEW_SECONDS:
 			break
-		var input: Session.Hit = _session.note_hit(index)
 		var x: float = roundf(MARKER_X + approach * speed)
-		var lane_top: float = top
-		var color: Color = TEXT
-		if input == Session.Hit.LEFT:
-			color = LEFT_COLOR
-		elif input == Session.Hit.RIGHT:
-			lane_top += lane_height + 4.0
-			color = RIGHT_COLOR
-		var note := Rect2(x - 6.0, lane_top + 5.0, 12.0, lane_height - 10.0)
+		var note := Rect2(x - 6.0, top + 5.0, 12.0, lane_height - 10.0)
 		_track.draw_rect(note.grow(2.0), Color("17100c"))
-		_track.draw_rect(note, color)
+		_track.draw_rect(note, TEXT)
 
 	# A short flash at the fixed point follows successful inputs.
 	if _session.last_judgement in [Session.Judgement.PERFECT, Session.Judgement.GOOD]:
 		if _session.elapsed - _session.judgement_time <= 0.12:
 			_track.draw_rect(Rect2(MARKER_X - 3.0, top, 6.0, height - top * 2.0), SUCCESS)
-
-
-func _draw_lane(top: float, height: float, width: float, window_width: float, marker: Color, key: String) -> void:
-	_track.draw_rect(Rect2(0, top, width, height), Color("332016"))
-	_track.draw_rect(Rect2(0, top, 25.0, height), Color("261811"))
-	_track.draw_rect(Rect2(MARKER_X - window_width, top, window_width * 2.0, height), Color("543627"))
-	_track.draw_rect(Rect2(MARKER_X - 1.0, top, 2.0, height), marker)
-	_track.draw_string(get_theme_default_font(), Vector2(6.0, floorf(top + height / 2.0 + 5.0)), key, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, TEXT)
 
 
 func _show_result() -> void:

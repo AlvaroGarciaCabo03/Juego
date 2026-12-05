@@ -6,12 +6,12 @@ Prototipo en Godot 4.7.2 y GDScript. La jornada consiste en dos minijuegos que s
 
 1. Importa `project.godot` en Godot y pulsa **F5** para abrir `scenes/kitchen.tscn`.
 2. Inicia una jornada y escucha los cuatro pulsos de entrada.
-3. **Cuchillo:** pulsa **Espacio** o el botón de corte cuando las notas lleguen a la marca.
-4. **Sartén:** alterna **A / D**, **← / →** o los botones izquierdo/derecho siguiendo las señales.
+3. **Cuchillo:** haz clic en la tabla (o pulsa **Espacio**) al ritmo de la guía junto al ingrediente. La mano baja el cuchillo y los aciertos separan rodajas.
+4. **Sartén:** pulsa los círculos numerados sobre la comida cuando el aro exterior alcance el borde. La cuchara recorre la sartén al remover.
 5. Al acabar, **Sirve y cobra**. El resultado de ambos minijuegos determina los platos y el dinero.
 6. Al entregar el plato se abre una pantalla propia del árbol de mejoras. Compra niveles y pulsa **Siguiente jornada** para volver a la cocina.
 
-La prueba dura 21,6 segundos, con cuatro pulsos de entrada y dos mitades de 16 pulsos, de 9,6 segundos cada una. Cada mitad tiene ocho notas. Cada nota puntúa una vez. Mantener una tecla cuenta como una pulsación. Una dirección equivocada en Sartén consume esa nota.
+La prueba dura 21,6 segundos, con cuatro pulsos de entrada y dos mitades de 16 pulsos, de 9,6 segundos cada una. Cada mitad tiene ocho notas. Cada nota puntúa una vez. Mantener una tecla cuenta como una pulsación. Pulsar junto al círculo, dentro de la comida y de la ventana rítmica, falla esa nota. Pulsar fuera de tiempo no la consume.
 
 «Perfecto» da dos puntos y «Bien» da uno. La menor puntuación de las dos estaciones determina la cantidad de platos. Una jornada sin aciertos paga cero monedas. Una jornada perfecta da cuatro platos y, sin mejoras, 40 monedas contando propinas.
 
@@ -20,7 +20,7 @@ La prueba dura 21,6 segundos, con cuatro pulsos de entrada y dos mitades de 16 p
 El árbol tiene tres ramas con dos niveles. Cada segundo nivel exige el primero.
 
 - **Cuchillo** aumenta la ventana de acierto «Bien» para los cortes.
-- **Sartén** aumenta la ventana de acierto «Bien» para los volteos.
+- **Sartén** aumenta la ventana de acierto «Bien» para remover.
 - **Vajilla:** aumenta el ingreso por plato.
 
 Las compras solo están disponibles después de servir y cobrar. Los ajustes se guardan en `user://settings.cfg` y el progreso rítmico en `user://rhythm_progress.json`. Cerrar a mitad del trabajo descarta esa ejecución sin cobrar y conserva el progreso anterior. Una jornada terminada pendiente de servicio se puede recuperar y cobrar una vez.
@@ -53,6 +53,8 @@ Ejecuta las pruebas con una carpeta de datos separada de tu partida.
 ```sh
 export XDG_DATA_HOME=/tmp/juego-test-data
 godot --headless --path . --script res://tests/gameplay_smoke.gd
+godot --headless --path . --script res://tests/integrated_smoke.gd
+godot --headless --path . --script res://tests/version_reset_smoke.gd
 godot --headless --path . --script res://tests/navigation_smoke.gd
 godot --headless --path . --script res://tests/pause_smoke.gd
 godot --headless --path . --script res://tests/quit_smoke.gd
@@ -62,16 +64,23 @@ Cada prueba debe terminar con código 0 y sin errores de Godot. Las pruebas de i
 
 ## Referencias y alcance
 
-El diseño activo está en `docs/RHYTHM_DESIGN.md`. `docs/GAMEPLAY_DESIGN.md` conserva la primera propuesta de pedidos y `BASES_DEL_JUEGO.md` registra las decisiones del creador. `AGENTS.md` define las skills y la coordinación entre modelos.
+El diseño de interacción integrado está en `docs/INTEGRATED_RHYTHM_DESIGN.md`; el ciclo musical y la economía están en `docs/RHYTHM_DESIGN.md`. `docs/GAMEPLAY_DESIGN.md` conserva la primera propuesta de pedidos y `BASES_DEL_JUEGO.md` registra las decisiones del creador. `AGENTS.md` define las skills y la coordinación entre modelos.
 
 El prototipo alternativo de ingredientes y técnicas se puede abrir ejecutando `scenes/technique_kitchen.tscn` con **F6** desde el editor. Su diseño está en `docs/TECHNIQUE_DESIGN.md`. `index.html` conserva el antecedente web.
 
 Los minijuegos e indicadores se dibujan sobre la cocina. El árbol utiliza su propia escena opaca, con las ramas conectadas y el resumen del servicio. La fuente Pixelify Sans usa la licencia OFL incluida. El juego funciona localmente con Godot.
 
-Capturas actuales: [Cocina y engranaje](docs/pausa-arbol-cocina.png) · [Servicio](docs/pausa-arbol-servicio.png) · [Árbol de mejoras](docs/pausa-arbol-mejoras.png) · [Pausa](docs/pausa-arbol-pausa.png)
+Capturas actuales: [Cuchillo levantado](docs/integrado-cuchillo-arriba.png) · [Corte](docs/integrado-corte.png) · [Círculo de sartén](docs/integrado-sarten.png) · [Remover](docs/integrado-remover.png) · [Cocina y engranaje](docs/pausa-arbol-cocina.png) · [Servicio](docs/pausa-arbol-servicio.png) · [Árbol de mejoras](docs/pausa-arbol-mejoras.png) · [Pausa](docs/pausa-arbol-pausa.png)
 
 La pantalla de mejoras oculta completamente la cocina y el comensal. El engranaje de pausa está disponible arriba durante el trabajo y entre jornadas.
 
 Regresión del prototipo alternativo de técnicas: `godot --headless --path . --script res://tests/technique_smoke.gd`. Esta prueba abre su propia escena y no cambia la escena principal.
 
 La pantalla independiente se define en `scenes/upgrade_screen.tscn` y `scripts/upgrade_screen.gd`; las tarjetas de nivel se reutilizan desde `scenes/upgrade_card.tscn`.
+
+
+## Progreso durante el prototipado
+
+Por petición del creador, el primer arranque de cada versión nueva empieza desde cero: monedas, jornadas, mejoras y servicios pendientes. Los ajustes personales se conservan. Cerrar y abrir de nuevo **la misma versión** sigue conservando la partida.
+
+Para publicar una versión nueva, cambiar `application/config/version` en `project.godot`. `ProgressVersion` contrasta el identificador con un marcador en `user://` antes de que se cargue la partida. La limpieza solo afecta a los dos archivos de progreso conocidos y sus copias o temporales; no borra carpetas ni otros archivos.

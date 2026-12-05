@@ -6,7 +6,6 @@ signal clock_changed
 
 enum Station { BOARD, PAN, CUSTOMER }
 enum Phase { IDLE, COUNT_IN, KNIFE, PAN, SERVICE, RESULT }
-enum Hit { CUT, LEFT, RIGHT }
 enum Judgement { NONE, PERFECT, GOOD, MISS }
 enum Upgrade { KNIFE, PAN, DISHES }
 
@@ -18,6 +17,13 @@ const PAN_BEAT: int = COUNT_BEATS + HALF_BEATS
 const END_BEAT: int = PAN_BEAT + HALF_BEATS
 const KNIFE_NOTES: Array[int] = [1, 2, 4, 6, 8, 9, 12, 14]
 const PAN_NOTES: Array[int] = [1, 3, 5, 7, 9, 11, 13, 15]
+const PAN_CENTER := Vector2(512, 322)
+const PAN_FOOD_RADII := Vector2(125, 53)
+const PAN_TARGET_RADIUS: float = 21.0
+const PAN_TARGETS: Array[Vector2] = [
+	Vector2(449, 295), Vector2(512, 284), Vector2(575, 295), Vector2(600, 322),
+	Vector2(575, 349), Vector2(512, 358), Vector2(449, 349), Vector2(424, 322),
+]
 const NOTES_PER_HALF: int = 8
 const TOTAL_NOTES: int = NOTES_PER_HALF * 2
 const MAX_POINTS: int = NOTES_PER_HALF * 2
@@ -32,8 +38,9 @@ const UPGRADE_LEVELS: int = 2
 
 const SAVE_VERSION: int = 1
 const MAX_SAVE_INT: int = 9007199254740991
+const ReleaseProgress := preload("res://scripts/progress_version.gd")
 
-@export var save_path: String = "user://rhythm_progress.json"
+@export var save_path: String = ReleaseProgress.RHYTHM_PATH
 
 var phase: Phase = Phase.IDLE
 var elapsed: float = 0.0
@@ -53,6 +60,8 @@ var save_error: Error = OK
 
 var _primary_valid: bool = false
 var _pending_result: Dictionary = {}
+
+@onready var _release_progress: ReleaseProgress = get_node_or_null("/root/ProgressVersion") as ReleaseProgress
 
 
 func _ready() -> void:
@@ -102,12 +111,23 @@ func advance_to(seconds: float) -> void:
 	clock_changed.emit()
 
 
-func hit(input: Hit) -> Judgement:
-	if not can_process() or phase not in [Phase.KNIFE, Phase.PAN] or next_note >= TOTAL_NOTES:
+func hit_knife() -> Judgement:
+	if phase != Phase.KNIFE or next_note >= NOTES_PER_HALF:
 		return Judgement.NONE
-	if (phase == Phase.KNIFE) != (next_note < NOTES_PER_HALF):
+	return _judge_input(true)
+
+
+func hit_pan(point: Vector2) -> Judgement:
+	if phase != Phase.PAN or next_note < NOTES_PER_HALF or next_note >= TOTAL_NOTES:
 		return Judgement.NONE
-	if (phase == Phase.KNIFE) != (input == Hit.CUT):
+	var on_target: bool = is_pan_target_hit(next_note, point)
+	if not on_target and not is_over_pan(point):
+		return Judgement.NONE
+	return _judge_input(on_target)
+
+
+func _judge_input(on_target: bool) -> Judgement:
+	if not can_process():
 		return Judgement.NONE
 
 	var error: float = absf(note_time(next_note) - elapsed)
@@ -115,7 +135,7 @@ func hit(input: Hit) -> Judgement:
 		return Judgement.NONE
 
 	var judgement: Judgement = Judgement.GOOD
-	if input != note_hit(next_note):
+	if not on_target:
 		judgement = Judgement.MISS
 	elif error <= PERFECT_WINDOW + TIMING_EPSILON:
 		judgement = Judgement.PERFECT
@@ -130,10 +150,16 @@ func note_time(index: int) -> float:
 	return (PAN_BEAT + PAN_NOTES[index - NOTES_PER_HALF]) * BEAT_SECONDS
 
 
-func note_hit(index: int) -> Hit:
-	if index < NOTES_PER_HALF:
-		return Hit.CUT
-	return Hit.LEFT if (index - NOTES_PER_HALF) % 2 == 0 else Hit.RIGHT
+static func pan_target(index: int) -> Vector2:
+	return PAN_TARGETS[index - NOTES_PER_HALF]
+
+
+static func is_pan_target_hit(index: int, point: Vector2) -> bool:
+	return point.distance_squared_to(pan_target(index)) <= PAN_TARGET_RADIUS * PAN_TARGET_RADIUS
+
+
+static func is_over_pan(point: Vector2) -> bool:
+	return ((point - PAN_CENTER) / PAN_FOOD_RADII).length_squared() <= 1.0
 
 
 func note_window(index: int) -> float:
@@ -241,6 +267,14 @@ func _commit(progress: Dictionary) -> bool:
 
 
 func _save_progress(progress: Dictionary) -> Error:
+	if save_path == ReleaseProgress.RHYTHM_PATH:
+		if _release_progress == null:
+			return ERR_UNCONFIGURED
+		if _release_progress.startup_error != OK:
+			var reset_error: Error = _release_progress.prepare_current_release()
+			if reset_error != OK:
+				return reset_error
+
 	var directory_error: Error = DirAccess.make_dir_recursive_absolute(save_path.get_base_dir())
 	if directory_error != OK:
 		return directory_error
@@ -272,6 +306,11 @@ func _save_progress(progress: Dictionary) -> Error:
 
 
 func _load_progress() -> void:
+	if save_path == ReleaseProgress.RHYTHM_PATH:
+		save_error = _release_progress.startup_error if _release_progress != null else ERR_UNCONFIGURED
+		if save_error != OK:
+			return
+
 	var progress: Dictionary = _read_progress(save_path)
 	_primary_valid = not progress.is_empty()
 	if not _primary_valid:

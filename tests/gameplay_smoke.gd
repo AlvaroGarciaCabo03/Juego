@@ -65,7 +65,7 @@ func check_rhythm_inputs() -> void:
 	await process_frame
 	await process_frame
 	check(paused and session.elapsed == frozen, "La pausa debe congelar el reloj de las notas")
-	check(session.hit(Session.Hit.CUT) == Session.Judgement.NONE, "La pausa debe rechazar golpes")
+	check(session.hit_knife() == Session.Judgement.NONE, "La pausa debe rechazar golpes")
 	await key(KEY_ESCAPE)
 	check(not paused, "Escape debe reanudar la jornada")
 
@@ -87,7 +87,7 @@ func check_rhythm_inputs() -> void:
 	root.push_input(key_event(KEY_SPACE, true, true))
 	await process_frame
 	check(session.next_note == 1, "El eco de mantener pulsado no debe puntuar")
-	await click(kitchen.get_node("GameplayUI/WorkArea"))
+	await click_at(Vector2(525, 347))
 	check(session.knife_points == 3 and session.last_judgement == Session.Judgement.GOOD,
 		"Un clic a 120 ms debe dar Bien")
 	session.advance_to(session.note_time(2) - 0.210)
@@ -103,14 +103,17 @@ func check_rhythm_inputs() -> void:
 	check(session.next_note == Session.NOTES_PER_HALF, "Deben caducar todas las notas de Tabla que ya pasaron")
 	session.advance_to(session.note_time(8))
 	await key(KEY_D)
-	check(session.pan_points == 0 and session.last_judgement == Session.Judgement.MISS, "La dirección contraria consume la nota")
-	await key(KEY_A)
-	check(session.pan_points == 0, "Corregir la dirección de la misma nota no debe puntuar")
+	check(session.next_note == 8 and session.pan_points == 0, "Sartén debe esperar que se pulse un círculo")
+	await click_at(Session.PAN_CENTER)
+	check(session.pan_points == 0 and session.last_judgement == Session.Judgement.MISS,
+		"Pulsar sobre la comida fuera del círculo en su ventana debe provocar un fallo")
+	await click_at(Session.pan_target(8))
+	check(session.pan_points == 0, "Corregir el clic de la misma nota no debe puntuar")
 	session.advance_to(session.note_time(9))
-	await click(kitchen.get_node("GameplayUI/Order/Content/PanControls/Right"))
+	await click_at(Session.pan_target(9))
 	session.advance_to(session.note_time(10))
-	await key(KEY_A)
-	check(session.pan_points == 4, "Los botones y A deben reconocer direcciones alternas")
+	await click_at(Session.pan_target(10))
+	check(session.pan_points == 4, "Dos clics sobre círculos al pulso deben recibir dos Perfecto")
 
 	session.advance_to(Session.END_BEAT * Session.BEAT_SECONDS)
 	check(kitchen.current_station == Session.Station.CUSTOMER and session.phase == Session.Phase.SERVICE,
@@ -162,7 +165,7 @@ func check_pending_and_settled() -> void:
 
 func check_result_screen() -> void:
 	check(upgrades.is_visible_in_tree() and not action.is_visible_in_tree(), "El árbol debe ocupar su propia pantalla")
-	for view: String in ["Artwork", "Ambience", "Navigation", "GameplayUI"]:
+	for view: String in ["Artwork", "Ambience", "CookingInteraction", "NavigationArt", "Navigation", "GameplayUI"]:
 		check(not kitchen.get_node(view).is_visible_in_tree(), "El árbol debe ocultar %s" % view)
 
 
@@ -220,9 +223,9 @@ func check_abandoned_shift() -> void:
 	check(session.start_shift(), "Se puede iniciar otro turno tras comprar")
 	kitchen.set_process(false)
 	session.advance_to(session.note_time(0) + 0.170)
-	check(session.hit(Session.Hit.CUT) == Session.Judgement.GOOD, "Cuchillo I debe admitir un acierto a 170 ms")
+	check(session.hit_knife() == Session.Judgement.GOOD, "Cuchillo I debe admitir un acierto a 170 ms")
 	session.advance_to(session.note_time(8) + 0.170)
-	check(session.hit(Session.Hit.LEFT) == Session.Judgement.NONE, "Sartén sin mejorar no admite 170 ms")
+	check(session.hit_pan(Session.pan_target(8)) == Session.Judgement.NONE, "Sartén sin mejorar no admite 170 ms")
 	close_kitchen()
 	await open_kitchen(save_path)
 	check(session.phase == Session.Phase.RESULT and session.money == money and session.shifts == shifts,
@@ -241,7 +244,10 @@ func play_pattern(offset: float) -> void:
 	kitchen.set_process(false)
 	for index: int in range(Session.TOTAL_NOTES):
 		session.advance_to(session.note_time(index) + offset)
-		session.hit(session.note_hit(index))
+		if index < Session.NOTES_PER_HALF:
+			session.hit_knife()
+		else:
+			session.hit_pan(Session.pan_target(index))
 	session.advance_to(Session.END_BEAT * Session.BEAT_SECONDS)
 
 
@@ -268,7 +274,10 @@ func key(code: Key) -> void:
 
 func click(button: Control) -> void:
 	check(button.is_visible_in_tree(), "El control %s debe estar visible" % button.name)
-	var point: Vector2 = button.get_global_rect().get_center()
+	await click_at(button.get_global_rect().get_center())
+
+
+func click_at(point: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
 	root.push_input(motion)

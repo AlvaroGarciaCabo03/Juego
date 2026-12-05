@@ -2,10 +2,12 @@ config_version=5
 
 [application]
 config/name="Cocina — primer boceto"
+config/version="0.2.0-integrated-rhythm"
 run/main_scene="res://scenes/kitchen.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [autoload]
+ProgressVersion="*res://scripts/progress_version.gd"
 AppSettings="*res://scripts/settings_store.gd"
 GameAudio="*res://scripts/game_audio.gd"
 
@@ -23,14 +25,6 @@ window/stretch/scale_mode="integer"
 rhythm_chop={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":32)]
-}
-rhythm_left={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventKey,"physical_keycode":4194319)]
-}
-rhythm_right={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"physical_keycode":4194321)]
 }
 
 [rendering]

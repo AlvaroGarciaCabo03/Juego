@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/kitchen.gd" id="1"]
 
@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://scripts/game_session.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/gameplay_ui.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/upgrade_screen.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/cooking_interaction.gd" id="8"]
+[ext_resource type="Texture2D" path="res://assets/spoon_arm.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/knife_arm.png" id="10"]
 
 [sub_resource type="ShaderMaterial" id="AmbientMaterial"]
 resource_local_to_scene = true
@@ -62,6 +65,30 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2")
+
+[node name="CookingInteraction" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+script = ExtResource("8")
+knife_texture = ExtResource("10")
+knife_texture_contact = Vector2(491, 548)
+knife_scale = 0.34
+spoon_texture = ExtResource("9")
+spoon_texture_bowl = Vector2(992, 276)
+spoon_scale = 0.25
+
+[node name="NavigationArt" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 194.0
+offset_top = 457.0
+offset_right = 830.0
+offset_bottom = 509.0
+mouse_filter = 2
 
 [node name="Navigation" type="HBoxContainer" parent="."]
 layout_mode = 0
