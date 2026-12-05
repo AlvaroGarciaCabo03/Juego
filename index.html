@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f0e2">
+  <title>Tomate y cebolla · Cocina de prueba</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f0e2;
+      --card: #fffaf0;
+      --ink: #292a22;
+      --muted: #605e50;
+      --line: #dfd6c3;
+      --green: #264c3d;
+      --green-dark: #19382d;
+      --green-soft: #e6ece0;
+      --tomato: #a63d30;
+      --gold: #8a5527;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 16% 0%, #fff8e9 0%, transparent 58%), var(--paper);
+      font: 1rem/1.5 var(--sans);
+    }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid #ae592d; outline-offset: 4px; }
+    .shell { max-width: 77rem; margin-inline: auto; padding: 1.65rem clamp(1rem, 3.75vw, 3rem) 2.5rem; }
+    .site-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+    .brand { display: flex; align-items: center; gap: .65rem; font-size: .79rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; color: var(--green-dark); }
+    .brand-mark { width: 1.7rem; height: 1.7rem; display: grid; place-items: center; background: var(--green); color: #fff8e8; border-radius: 50%; font: 1.22rem/1 var(--serif); }
+    .hero { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; column-gap: 1rem; row-gap: .85rem; padding: clamp(1.35rem, 3.4vw, 2.5rem) 0 1.35rem; }
+    h1 { font: 500 clamp(2.5rem, 6.4vw, 5rem)/.98 var(--serif); letter-spacing: -.067em; }
+    .phase {
+      display: inline-flex;
+      align-items: center;
+      gap: .52rem;
+      min-height: 2rem;
+      padding: .25rem .74rem;
+      color: var(--green-dark);
+      background: var(--green-soft);
+      border: 1px solid #cdd7c8;
+      border-radius: 100vw;
+      font-size: .78rem;
+      font-weight: 720;
+      white-space: nowrap;
+    }
+    .phase::before { content: ''; width: .44rem; height: .44rem; border-radius: 50%; background: #52705c; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr); align-items: start; gap: 1.2rem; }
+    .counter, .panel, .recipes, .receipt {
+      border: 1px solid var(--line);
+      border-radius: .9rem;
+      background: var(--card);
+      box-shadow: 0 8px 26px #49372109;
+    }
+    .counter { overflow: hidden; }
+    .counter-art { position: relative; background: #264839; }
+    canvas { display: block; width: 100%; height: auto; }
+    .ingredient-strip { display: flex; flex-wrap: wrap; gap: .45rem; position: absolute; inset: .85rem auto auto .85rem; }
+    .ingredient {
+      display: inline-flex;
+      align-items: center;
+      gap: .42rem;
+      padding: .23rem .55rem;
+      border: 1px solid #fff4d54d;
+      border-radius: 100vw;
+      background: #1d392f;
+      color: #fff8e6;
+      font-size: .75rem;
+      font-weight: 630;
+    }
+    .ingredient::before { content: ''; height: .5rem; width: .5rem; border-radius: 50%; background: #f4755b; }
+    .ingredient.onion::before { background: #d3a2c6; }
+    .counter-caption { min-height: 6rem; padding: .92rem 1.15rem 1.05rem; display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
+    .counter-caption h2 { font: 500 clamp(1.43rem, 3.4vw, 2.12rem)/1.1 var(--serif); letter-spacing: -.035em; }
+    .counter-caption p { margin-top: .24rem; color: var(--muted); font-size: .89rem; }
+    .plate-credit { flex: 0 0 auto; padding: .34rem .65rem; color: var(--gold); border: 1px solid #ecd6ab; border-radius: .35rem; background: #faf0d7; font-size: .78rem; font-weight: 750; white-space: nowrap; }
+    .control-column { display: grid; gap: .82rem; }
+    .panel { padding: .95rem; }
+    .panel h2, .recipes h2, .receipt h2 { font: 500 1.45rem/1.12 var(--serif); letter-spacing: -.025em; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; text-align: center; }
+    .stats div { min-width: 0; padding: .63rem .32rem .67rem; display: flex; flex-direction: column-reverse; }
+    .stats div + div { border-left: 1px solid var(--line); }
+    .stats dt { color: var(--muted); font-size: .74rem; font-weight: 650; }
+    .stats dd { color: var(--green-dark); font: 500 1.81rem/1.15 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+    .brief { color: var(--muted); font-size: .88rem; margin: .39rem 0 .76rem; }
+    .brief:last-child { margin-bottom: 0; }
+    .actions { display: grid; gap: .45rem; }
+    .station {
+      display: grid;
+      grid-template-columns: 2.35rem 1fr auto;
+      width: 100%;
+      align-items: center;
+      gap: .6rem;
+      min-height: 3.25rem;
+      padding: .45rem .63rem .45rem .53rem;
+      color: var(--green-dark);
+      border: 1px solid #c5d2c2;
+      border-radius: .57rem;
+      background: #f1f3e8;
+      text-align: left;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .station:not(:disabled):hover { background: #e0ead9; border-color: #9eb29d; }
+    .station:disabled { border-color: #e2d9c8; background: #f5efe5; color: #686254; cursor: default; }
+    .tool-art { display: grid; position: relative; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: .39rem; background: #e4d7b6; }
+    .tool-art::before, .tool-art::after { content: ''; position: absolute; }
+    .tool-art.board::before { width: 1.13rem; height: 1.34rem; border-radius: .22rem; background: #a36840; box-shadow: inset 0 -.19rem #854d2c; transform: rotate(22deg); }
+    .tool-art.board::after { top: .58rem; left: .76rem; width: .54rem; height: .84rem; border-left: 1px solid #e4b384; border-right: 1px solid #e4b384; transform: rotate(22deg); }
+    .tool-art.pan { background: #e6dbcd; }
+    .tool-art.pan::before { top: .7rem; left: .42rem; width: 1.15rem; height: 1.06rem; border: 2px solid #625346; border-radius: 50%; background: #97806b; box-shadow: inset 0 0 0 2px #554638; }
+    .tool-art.pan::after { width: .78rem; height: .19rem; border-radius: .2rem; background: #625346; transform: rotate(-42deg); top: .68rem; left: 1.25rem; }
+    .station strong, .station small { display: block; }
+    .station strong { font-size: .91rem; line-height: 1.32; }
+    .station small { margin-top: .09rem; font-size: .73rem; }
+    .station-tail { font-size: .77rem; font-weight: 760; white-space: nowrap; }
+    .button {
+      min-height: 2.75rem;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: .5rem;
+      padding: .37rem .77rem;
+      border-radius: .45rem;
+      border: 1px solid #b5c3b4;
+      background: transparent;
+      color: var(--green-dark);
+      font-size: .82rem;
+      font-weight: 735;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .button:hover { background: var(--green-soft); border-color: #91a28e; }
+    .button.primary { border-color: var(--green); background: var(--green); color: #fffff2; }
+    .button.primary:hover { background: var(--green-dark); }
+    .button:disabled { cursor: default; opacity: .65; }
+    .play-mark { width: 0; height: 0; border-top: .3rem solid transparent; border-bottom: .3rem solid transparent; border-left: .48rem solid currentColor; }
+    .decision { margin-top: .67rem; display: flex; flex-direction: column; }
+    .hint { margin-top: .65rem; padding: .54rem .65rem; border-left: 3px solid #a95038; background: #f6e8d8; color: #65372c; font: 500 .94rem/1.32 var(--serif); border-radius: 0 .35rem .35rem 0; }
+    .recipes { margin-top: 1.2rem; padding: 1.05rem 1.18rem; }
+    .recipe-head { display: flex; align-items: center; justify-content: space-between; gap: .7rem; margin-bottom: .7rem; }
+    .recipe-head p { font-size: .78rem; color: var(--muted); }
+    .recipe-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
+    .recipe { min-width: 0; display: flex; align-items: center; gap: .65rem; background: #faf2e2; border: 1px solid #eadbc1; border-radius: .53rem; padding: .55rem .68rem; }
+    .recipe h3 { font: 500 1.15rem/1.2 var(--serif); }
+    .recipe p { color: var(--muted); font-size: .75rem; }
+    .recipe-dot { flex: 0 0 auto; width: 1.45rem; height: 1.45rem; border: .22rem solid #fffaf0; border-radius: 50%; box-shadow: 0 0 0 1px #d0a681; background: radial-gradient(ellipse at 26% 32%, #e9644a 0 26%, transparent 28%), radial-gradient(ellipse at 72% 66%, #bd5039 0 25%, transparent 27%), #b97fa0; }
+    .recipe-dot.cooked { background: radial-gradient(ellipse at 76% 32%, #e08b48 0 21%, transparent 24%), radial-gradient(ellipse at 41% 65%, #e2a04b 0 18%, transparent 20%), #a44229; }
+    .recipe.new { animation: arrive .45s ease-out both; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .receipt { margin-top: 1.2rem; padding: 1.08rem 1.18rem; }
+    .receipt-list { list-style: none; margin: .6rem 0 .8rem; padding: 0; display: grid; gap: .3rem; }
+    .receipt-list li { display: flex; justify-content: space-between; gap: .65rem; padding: .38rem 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
+    .receipt-list strong { flex: 0 0 auto; color: var(--green-dark); }
+    .receipt-total { font-size: .88rem; font-weight: 700; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .demo {
+      width: min(94vw, 42rem);
+      max-height: 91dvh;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: .95rem;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1.5rem 5rem #111b12a6;
+    }
+    .demo::backdrop { background: #171f17c2; }
+    .demo-head, .demo-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .55rem; padding: .85rem 1.05rem; }
+    .demo-head h2 { font: 500 1.7rem/1.08 var(--serif); }
+    .demo .counter-caption { min-height: 5.2rem; }
+    .demo-track { height: .28rem; background: #e7dfca; }
+    #demo-progress { height: 100%; background: #a4553c; width: 0; }
+    .demo-controls { justify-content: flex-end; border-top: 1px solid var(--line); }
+    @media (max-width: 49rem) {
+      .workspace { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+      .control-column { grid-row: 2; }
+      .counter-caption { min-height: 4.7rem; }
+      .hero { align-items: start; }
+    }
+    @media (max-width: 28rem) {
+      .shell { padding-top: .85rem; }
+      .recipe-list { grid-template-columns: minmax(0, 1fr); }
+      .counter-caption, .recipes, .receipt { padding-inline: .8rem; }
+      .ingredient-strip { inset: .55rem auto auto .55rem; }
+      .brand { font-size: .66rem; letter-spacing: .075em; gap: .35rem; }
+      .brand-mark { width: 1.3rem; height: 1.3rem; font-size: .96rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="site-head">
+      <p class="brand"><span class="brand-mark" aria-hidden="true">✳</span> Cocina de prueba</p>
+      <button type="button" class="button" id="open-demo" aria-haspopup="dialog" aria-controls="showcase"><span class="play-mark" aria-hidden="true"></span> Modo muestra</button>
+    </header>
+    <main id="game-view">
+      <div class="hero">
+        <h1>Tomate y cebolla</h1>
+        <p class="phase" id="phase-label">Aprendizaje</p>
+      </div>
+      <div class="workspace">
+        <figure class="counter">
+          <div class="counter-art">
+            <canvas id="kitchen-art" width="900" height="495" aria-hidden="true"></canvas>
+            <div class="ingredient-strip"><span class="ingredient">Tomate</span><span class="ingredient onion">Cebolla</span></div>
+          </div>
+          <figcaption class="counter-caption">
+            <div><h2 id="plate-title">Ingredientes listos</h2><p id="plate-detail">Cada ración contiene tomate y cebolla.</p></div>
+            <p class="plate-credit" id="plate-credit" hidden></p>
+          </figcaption>
+        </figure>
+        <div class="control-column">
+          <dl class="panel stats" aria-label="Recursos disponibles">
+            <div><dt>Monedas</dt><dd id="coins">0</dd></div>
+            <div><dt>Raciones</dt><dd id="portions">2</dd></div>
+            <div><dt>Turnos</dt><dd id="turns">2</dd></div>
+          </dl>
+          <section class="panel" aria-labelledby="action-heading">
+            <h2 id="action-heading">Elige una técnica</h2>
+            <p class="brief" id="phase-detail"></p>
+            <div class="actions">
+              <button type="button" class="station" id="cook-table">
+                <span class="tool-art board" aria-hidden="true"></span>
+                <span><strong>Tabla</strong><small>Ensalada · 1 turno</small></span>
+                <span class="station-tail">+2 monedas</span>
+              </button>
+              <button type="button" class="station" id="cook-pan" disabled>
+                <span class="tool-art pan" aria-hidden="true"></span>
+                <span><strong>Sartén</strong><small id="pan-detail">Se abre tras 2 ensaladas</small></span>
+                <span class="station-tail" id="pan-tail"></span>
+              </button>
+              <button type="button" class="station" id="buy-pan" hidden>
+                <span class="tool-art pan" aria-hidden="true"></span>
+                <span><strong>Comprar sartén</strong><small>Nuevo utensilio</small></span>
+                <span class="station-tail">4 monedas</span>
+              </button>
+            </div>
+            <p class="hint" id="heat-hint" hidden>¿Y si le das calor a esa mezcla?</p>
+            <div class="decision" id="advance-area" hidden><button type="button" class="button primary" id="advance"></button></div>
+            <div class="decision" id="reset-area" hidden><button type="button" class="button primary" id="reset">Reiniciar partida</button></div>
+          </section>
+        </div>
+      </div>
+      <section class="receipt" id="summary" aria-labelledby="summary-title" hidden>
+        <h2 id="summary-title">Resumen de las rondas</h2>
+        <ul class="receipt-list" id="summary-rounds"></ul>
+        <p class="receipt-total" id="summary-total"></p>
+      </section>
+      <section class="recipes" aria-labelledby="recipe-title">
+        <div class="recipe-head"><h2 id="recipe-title">Recetario</h2><p id="recipe-count">1 receta conocida</p></div>
+        <ul class="recipe-list" id="recipe-list">
+          <li class="recipe"><span class="recipe-dot" aria-hidden="true"></span><div><h3>Ensalada</h3><p>Tomate y cebolla · Tabla · 1 turno · +2 monedas</p></div></li>
+        </ul>
+      </section>
+      <p class="sr-only" id="announcement" role="status" aria-atomic="true"></p>
+    </main>
+  </div>
+  <dialog class="demo" id="showcase" aria-labelledby="demo-title">
+    <header class="demo-head"><h2 id="demo-title">Modo muestra</h2></header>
+    <figure>
+      <div class="counter-art">
+        <canvas id="demo-art" width="900" height="495" aria-hidden="true"></canvas>
+        <div class="ingredient-strip"><span class="ingredient">Tomate</span><span class="ingredient onion">Cebolla</span></div>
+      </div>
+      <figcaption class="counter-caption" aria-live="polite" aria-atomic="true">
+        <div><h2 id="demo-plate"></h2><p id="demo-detail"></p></div>
+        <p class="plate-credit" id="demo-credit" hidden></p>
+      </figcaption>
+    </figure>
+    <div class="demo-track" aria-hidden="true"><div id="demo-progress"></div></div>
+    <footer class="demo-controls">
+      <button type="button" class="button" id="replay-demo">Repetir muestra</button>
+      <button type="button" class="button primary" id="close-demo" autofocus>Volver a la partida</button>
+    </footer>
+  </dialog>
+  <script>
+    'use strict';
+    const recipes = {
+      table: { name: 'Ensalada', tool: 'Tabla', turns: 1, coins: 2, art: 'salad' },
+      pan: { name: 'Sofrito', tool: 'Sartén', turns: 2, coins: 3, art: 'sofrito' }
+    };
+    const panPrice = 4;
+    const byId = (id) => document.getElementById(id);
+    const ui = {
+      phase: byId('phase-label'), detail: byId('phase-detail'), actionTitle: byId('action-heading'),
+      coins: byId('coins'), portions: byId('portions'), turns: byId('turns'),
+      table: byId('cook-table'), pan: byId('cook-pan'), buyPan: byId('buy-pan'),
+      panDetail: byId('pan-detail'), panTail: byId('pan-tail'), hint: byId('heat-hint'),
+      advanceArea: byId('advance-area'), advance: byId('advance'),
+      resetArea: byId('reset-area'), reset: byId('reset'),
+      plate: byId('plate-title'), plateDetail: byId('plate-detail'), plateCredit: byId('plate-credit'),
+      recipeCount: byId('recipe-count'), recipeList: byId('recipe-list'),
+      summary: byId('summary'), summaryRounds: byId('summary-rounds'), summaryTotal: byId('summary-total'),
+      announcement: byId('announcement'), art: byId('kitchen-art'),
+      demoButton: byId('open-demo'), demo: byId('showcase'), demoArt: byId('demo-art'),
+      demoPlate: byId('demo-plate'), demoDetail: byId('demo-detail'), demoCredit: byId('demo-credit'),
+      demoProgress: byId('demo-progress'), replay: byId('replay-demo'), closeDemo: byId('close-demo')
+    };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let game;
+    let cookingFrame = 0;
+    let demoFrame = 0;
+
+    function setCaption(title, detail, credit, heading, explanation, reward = '') {
+      title.textContent = heading;
+      detail.textContent = explanation;
+      credit.textContent = reward;
+      credit.hidden = reward === '';
+    }
+
+    function render() {
+      ui.coins.textContent = game.coins;
+      ui.portions.textContent = game.portions;
+      ui.turns.textContent = game.turns;
+      const trial = game.phase === 'trial';
+      const round = game.phase === 'round';
+      const shopping = game.phase === 'shop';
+      const finished = game.phase === 'finished';
+      ui.table.disabled = !canCook('table');
+      ui.pan.disabled = !canCook('pan');
+      ui.pan.hidden = shopping || finished;
+      ui.table.hidden = finished;
+      ui.buyPan.hidden = !shopping;
+      ui.buyPan.disabled = !shopping || game.coins < panPrice;
+      ui.panDetail.textContent = game.known ? 'Sofrito · 2 turnos' : game.hasPan ? '2 turnos' : 'Se abre tras 2 ensaladas';
+      ui.panTail.textContent = game.known ? '+3 monedas' : '';
+      ui.hint.hidden = !game.hasPan || game.known || finished;
+      ui.advanceArea.hidden = !trial && !round;
+      ui.resetArea.hidden = !finished;
+      ui.summary.hidden = !finished;
+      ui.actionTitle.textContent = finished ? 'Fin de la partida' : shopping ? 'Compra el utensilio' : 'Elige una técnica';
+
+      switch (game.phase) {
+        case 'learning':
+          ui.phase.textContent = 'Aprendizaje';
+          ui.detail.textContent = `Prepara dos ensaladas para abrir la compra de la sartén (${game.tutorialPlates}/2).`;
+          break;
+        case 'shop':
+          ui.phase.textContent = 'Sartén disponible';
+          ui.detail.textContent = 'Ya tienes las 4 monedas para comprar la sartén.';
+          break;
+        case 'trial':
+          ui.phase.textContent = 'Prueba opcional';
+          ui.detail.textContent = game.trialChoice
+            ? 'La prueba terminó. La primera ronda empieza con 2 raciones y 2 turnos.'
+            : 'Puedes probar una técnica con esta ración o empezar la primera ronda.';
+          ui.advance.textContent = 'Empezar ronda 1';
+          break;
+        case 'round':
+          ui.phase.textContent = `Ronda ${game.round + 1} de 2`;
+          ui.detail.textContent = canCook('table')
+            ? 'Cada plato usa 1 ración. Puedes pasar de ronda cuando quieras.'
+            : 'Ya puedes pasar de ronda.';
+          if (game.round === 1) {
+            ui.detail.textContent = canCook('table')
+              ? 'Cada plato usa 1 ración. Puedes terminar la ronda cuando quieras.'
+              : 'Ya puedes terminar la ronda.';
+          }
+          ui.advance.textContent = game.round === 0 ? 'Empezar ronda 2' : 'Terminar ronda 2';
+          break;
+        case 'finished':
+          ui.phase.textContent = 'Partida completada';
+          ui.detail.textContent = 'Consulta qué preparaste en cada ronda.';
+          break;
+      }
+    }
+
+    function canCook(method) {
+      const cookingPhase = ['learning', 'trial', 'round'].includes(game.phase);
+      return cookingPhase && game.portions >= 1 && game.turns >= recipes[method].turns
+        && (method === 'table' || game.hasPan);
+    }
+
+    function cook(method) {
+      if (!canCook(method)) return;
+      const recipe = recipes[method];
+      const discovered = method === 'pan' && !game.known;
+      game.portions -= 1;
+      game.turns -= recipe.turns;
+      game.coins += recipe.coins;
+      if (game.phase === 'learning') {
+        game.tutorialPlates += 1;
+        if (game.tutorialPlates === 2) game.phase = 'shop';
+      } else if (game.phase === 'trial') {
+        game.trialChoice = method;
+      } else {
+        game.rounds[game.round].push(method);
+      }
+      if (discovered) {
+        game.known = true;
+        addDiscoveredRecipe();
+      }
+      const plateHeading = discovered ? '¡Sofrito descubierto!' : recipe.name;
+      setCaption(ui.plate, ui.plateDetail, ui.plateCredit, plateHeading,
+        `${recipe.tool} · ${recipe.turns} ${recipe.turns === 1 ? 'turno' : 'turnos'} · 1 ración`,
+        `+${recipe.coins} monedas`);
+      animatePlate(recipe.art);
+      render();
+      const discoveryNote = discovered ? ' Receta añadida al recetario.' : '';
+      ui.announcement.textContent = `${plateHeading}. Ganaste ${recipe.coins} monedas.${discoveryNote} Te quedan ${game.portions} raciones y ${game.turns} turnos.`;
+      if (game.phase === 'shop') ui.buyPan.focus({ preventScroll: true });
+      else if (!canCook('table') && !ui.advanceArea.hidden) ui.advance.focus({ preventScroll: true });
+    }
+
+    function addDiscoveredRecipe() {
+      const entry = document.createElement('li');
+      entry.id = 'sofrito-recipe';
+      entry.className = 'recipe new';
+      const dot = document.createElement('span');
+      dot.className = 'recipe-dot cooked';
+      dot.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('div');
+      const heading = document.createElement('h3');
+      heading.textContent = recipes.pan.name;
+      const details = document.createElement('p');
+      details.textContent = 'Tomate y cebolla · Sartén · 2 turnos · +3 monedas';
+      text.append(heading, details);
+      entry.append(dot, text);
+      ui.recipeList.append(entry);
+      ui.recipeCount.textContent = '2 recetas conocidas';
+    }
+
+    function buyPan() {
+      if (game.phase !== 'shop' || game.hasPan || game.coins < panPrice) return;
+      game.coins -= panPrice;
+      game.hasPan = true;
+      game.phase = 'trial';
+      game.portions = 1;
+      game.turns = 2;
+      showIngredients();
+      render();
+      ui.announcement.textContent = 'Compraste la sartén. Tienes 1 ración y 2 turnos para una prueba opcional.';
+      ui.pan.focus({ preventScroll: true });
+    }
+
+    function advance() {
+      if (game.phase === 'trial' || (game.phase === 'round' && game.round === 0)) {
+        game.phase = 'round';
+        game.round += 1;
+        game.portions = game.round === 0 ? 2 : 1;
+        game.turns = 2;
+        showIngredients();
+        render();
+        ui.announcement.textContent = `${ui.phase.textContent}. ${game.portions} ${game.portions === 1 ? 'ración' : 'raciones'} y 2 turnos disponibles.`;
+      } else if (game.phase === 'round') {
+        game.phase = 'finished';
+        renderSummary();
+        render();
+        ui.announcement.textContent = 'Partida completada. Ya está disponible el resumen de las rondas.';
+        ui.reset.focus({ preventScroll: true });
+      }
+    }
+
+    function renderSummary() {
+      ui.summaryRounds.replaceChildren();
+      let roundTotal = 0;
+      game.rounds.forEach((choices, index) => {
+        const earnings = choices.reduce((total, choice) => total + recipes[choice].coins, 0);
+        const dishes = choices.map((choice) => recipes[choice].name).join(' + ');
+        roundTotal += earnings;
+        appendSummaryLine(`Ronda ${index + 1} · ${dishes || 'Sin platos'}`, earnings);
+      });
+      if (game.trialChoice) {
+        const trial = recipes[game.trialChoice];
+        appendSummaryLine(`Prueba opcional · ${trial.name}`, trial.coins);
+      }
+      ui.summaryTotal.textContent = `${roundTotal} ${roundTotal === 1 ? 'moneda ganada' : 'monedas ganadas'} en las rondas.`;
+    }
+
+    function appendSummaryLine(label, earnings) {
+      const row = document.createElement('li');
+      const dishes = document.createElement('span');
+      const payment = document.createElement('strong');
+      dishes.textContent = label;
+      payment.textContent = `+${earnings} monedas`;
+      row.append(dishes, payment);
+      ui.summaryRounds.append(row);
+    }
+
+    function resetGame(focusTable = false) {
+      game = {
+        phase: 'learning', coins: 0, portions: 2, turns: 2,
+        tutorialPlates: 0, hasPan: false, known: false,
+        trialChoice: null, round: -1, rounds: [[], []]
+      };
+      byId('sofrito-recipe')?.remove();
+      ui.recipeCount.textContent = '1 receta conocida';
+      ui.summaryRounds.replaceChildren();
+      ui.summaryTotal.textContent = '';
+      showIngredients();
+      render();
+      ui.announcement.textContent = focusTable ? 'Partida reiniciada. Tienes 2 raciones y 2 turnos.' : '';
+      if (focusTable) ui.table.focus({ preventScroll: true });
+    }
+
+    function showIngredients() {
+      cancelAnimationFrame(cookingFrame);
+      paintScene(ui.art, 'ingredients');
+      setCaption(ui.plate, ui.plateDetail, ui.plateCredit,
+        'Ingredientes listos', 'Cada ración contiene tomate y cebolla.');
+    }
+
+    function animatePlate(art) {
+      cancelAnimationFrame(cookingFrame);
+      if (reducedMotion.matches) {
+        paintScene(ui.art, art);
+        return;
+      }
+      const start = performance.now();
+      const animate = (now) => {
+        const progress = Math.min(1, (now - start) / 830);
+        paintScene(ui.art, art, progress);
+        if (progress < 1) cookingFrame = requestAnimationFrame(animate);
+      };
+      cookingFrame = requestAnimationFrame(animate);
+    }
+
+    const demoSteps = [
+      { start: 0, art: 'ingredients', title: 'Tomate y cebolla', detail: 'Una ración para preparar en la tabla.' },
+      { start: 1550, art: 'salad', title: 'Ensalada', detail: 'Tabla · 1 turno · 1 ración', credit: '+2 monedas' },
+      { start: 4450, art: 'ingredients', title: 'Tomate y cebolla', detail: 'Los mismos ingredientes, esta vez en la sartén.' },
+      { start: 6250, art: 'sofrito', title: 'Sofrito', detail: 'Sartén · 2 turnos · 1 ración', credit: '+3 monedas' }
+    ];
+
+    function runDemo() {
+      cancelAnimationFrame(demoFrame);
+      const start = performance.now();
+      const duration = 10000;
+      let visibleStep;
+      let lastPaintedProgress;
+      const animate = (now) => {
+        if (!ui.demo.open) return;
+        const elapsed = Math.min(duration, now - start);
+        const step = demoSteps.findLast((candidate) => elapsed >= candidate.start) || demoSteps[0];
+        if (visibleStep !== step) {
+          visibleStep = step;
+          lastPaintedProgress = undefined;
+          setCaption(ui.demoPlate, ui.demoDetail, ui.demoCredit, step.title, step.detail, step.credit);
+        }
+        const progress = step.art === 'ingredients' || reducedMotion.matches ? 1 : Math.min(1, (elapsed - step.start) / 830);
+        if (progress !== lastPaintedProgress) {
+          paintScene(ui.demoArt, step.art, progress);
+          lastPaintedProgress = progress;
+        }
+        ui.demoProgress.style.width = `${100 * elapsed / duration}%`;
+        if (elapsed < duration) demoFrame = requestAnimationFrame(animate);
+      };
+      animate(start);
+    }
+
+    function oval(ctx, x, y, rx, ry, fill, stroke, weight = 1) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = weight;
+        ctx.stroke();
+      }
+    }
+
+    function roundedRect(ctx, x, y, width, height, radius, fill, stroke, weight = 1) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, radius);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = weight;
+        ctx.stroke();
+      }
+    }
+
+    function strokeLine(ctx, points, color, width) {
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (const [x, y] of points.slice(1)) ctx.lineTo(x, y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+
+    function paintScene(canvas, scene, progress = 1) {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      paintCounter(ctx);
+      if (scene === 'ingredients') {
+        paintBoard(ctx);
+      } else {
+        const cooked = scene === 'sofrito';
+        const reveal = Math.min(1, progress / .68);
+        if (reveal < 1) {
+          ctx.save();
+          ctx.globalAlpha = 1 - reveal;
+          if (cooked) paintPan(ctx, progress);
+          else paintBoard(ctx);
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.globalAlpha = reveal;
+        ctx.translate(450, 274);
+        const scale = 1 - .075 * (1 - reveal) ** 2;
+        ctx.scale(scale, scale);
+        ctx.translate(-450, -274 + 11 * (1 - reveal));
+        paintDish(ctx, cooked);
+        if (cooked && progress < 1) paintSteam(ctx, 420, 211, progress);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function paintCounter(ctx) {
+      const background = ctx.createRadialGradient(321, 153, 85, 449, 247, 565);
+      background.addColorStop(0, '#52715a');
+      background.addColorStop(.52, '#335443');
+      background.addColorStop(1, '#1b382e');
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, 900, 495);
+      for (let y = 52; y < 495; y += 83) {
+        strokeLine(ctx, [[0, y], [900, y + 29]], '#142d2750', 2);
+        strokeLine(ctx, [[0, y + 3], [900, y + 32]], '#c3c4a316', 1);
+      }
+      for (let i = 0; i < 245; i += 1) {
+        const x = (i * 193) % 900;
+        const y = (i * 67) % 495;
+        ctx.fillStyle = i % 3 === 0 ? '#e5d7ab17' : '#102d231d';
+        ctx.fillRect(x, y, 3 + i % 13, 1);
+      }
+      ctx.save();
+      ctx.translate(24, 408);
+      ctx.rotate(-.27);
+      ctx.shadowColor = '#071e1780';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 13;
+      roundedRect(ctx, -62, -69, 187, 184, 12, '#a99572');
+      ctx.shadowColor = 'transparent';
+      const linen = ctx.createLinearGradient(-53, -78, 118, 91);
+      linen.addColorStop(0, '#d7bc91');
+      linen.addColorStop(.62, '#bd9f76');
+      linen.addColorStop(1, '#a5835d');
+      roundedRect(ctx, -56, -76, 182, 170, 11, linen);
+      for (let i = -29; i < 125; i += 12) {
+        strokeLine(ctx, [[i, -72], [i, 87]], i % 4 === 3 ? '#75452f45' : '#fff3cb24', 1);
+      }
+      strokeLine(ctx, [[-49, 56], [122, 56]], '#7d4438a8', 3);
+      strokeLine(ctx, [[-49, 64], [122, 64]], '#7d4438a8', 2);
+      strokeLine(ctx, [[-52, -62], [116, -62]], '#f4d0a489', 2);
+      ctx.restore();
+    }
+
+    function paintBoard(ctx) {
+      ctx.save();
+      ctx.translate(450, 268);
+      ctx.rotate(-.082);
+      ctx.shadowColor = '#10251e99';
+      ctx.shadowBlur = 34;
+      ctx.shadowOffsetY = 19;
+      roundedRect(ctx, -293, -154, 586, 310, 38, '#563421');
+      ctx.shadowColor = 'transparent';
+      roundedRect(ctx, -293, -162, 586, 310, 37, '#8a5032');
+      const wood = ctx.createLinearGradient(-200, -175, 140, 161);
+      wood.addColorStop(0, '#e0aa71');
+      wood.addColorStop(.52, '#c78a54');
+      wood.addColorStop(1, '#b37447');
+      roundedRect(ctx, -293, -168, 586, 307, 36, wood, '#dfad78', 2);
+      for (let i = 0; i < 30; i += 1) {
+        const y = -152 + i * 9.65;
+        const inset = (i * 23) % 54;
+        ctx.beginPath();
+        ctx.moveTo(-265 + inset, y);
+        ctx.bezierCurveTo(-170, y - 10 + i % 9, 108, y + 8 - i % 9, 251 - inset / 2, y + i % 5);
+        ctx.strokeStyle = i % 4 === 0 ? '#f6ca944d' : '#7b49332b';
+        ctx.lineWidth = i % 4 === 0 ? 2 : 1;
+        ctx.stroke();
+      }
+      roundedRect(ctx, -272, -149, 544, 264, 28, '#dc9e6300', '#8d512f75', 2);
+      oval(ctx, -244, -123, 13, 12, '#6d4933', '#edb880', 2);
+      oval(ctx, -244, -125, 9.3, 8.5, '#354b38');
+      ctx.restore();
+      paintKnife(ctx);
+      paintTomato(ctx, 372, 263);
+      paintOnion(ctx, 535, 262);
+      ctx.save();
+      ctx.translate(425, 341);
+      ctx.scale(.57, .60);
+      paintTomatoWedge(ctx, 0, 0, -.36, 1.2);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(570, 333);
+      ctx.scale(.87, .87);
+      paintOnionSlice(ctx, 0, 0, .34, 1.4);
+      ctx.restore();
+    }
+
+    function paintKnife(ctx) {
+      ctx.save();
+      ctx.translate(231, 291);
+      ctx.rotate(-.80);
+      ctx.beginPath();
+      ctx.moveTo(-45, -13);
+      ctx.lineTo(81, -13);
+      ctx.quadraticCurveTo(97, -12, 109, -6);
+      ctx.quadraticCurveTo(91, 13, 56, 20);
+      ctx.lineTo(-45, 20);
+      ctx.closePath();
+      const metal = ctx.createLinearGradient(0, -13, 0, 20);
+      metal.addColorStop(0, '#eff0dd');
+      metal.addColorStop(.62, '#b7bcb0');
+      metal.addColorStop(1, '#818b81');
+      ctx.shadowColor = '#68472e9c';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 5;
+      ctx.fillStyle = metal;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      strokeLine(ctx, [[-37, 17], [56, 17], [86, 7]], '#f6f1db', 2);
+      roundedRect(ctx, -112, -15, 75, 38, 12, '#493d32');
+      roundedRect(ctx, -110, -15, 71, 31, 10, '#634938');
+      oval(ctx, -96, .3, 3, 3, '#d7c6a9');
+      oval(ctx, -55, .3, 3, 3, '#d7c6a9');
+      ctx.restore();
+    }
+
+    function paintTomato(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      oval(ctx, 17, 49, 81, 31, '#71362243');
+      const skin = ctx.createRadialGradient(-27, -38, 7, 0, 9, 75);
+      skin.addColorStop(0, '#ec7b55');
+      skin.addColorStop(.53, '#d54f3a');
+      skin.addColorStop(1, '#9a352d');
+      ctx.beginPath();
+      ctx.moveTo(0, -46);
+      ctx.bezierCurveTo(51, -69, 80, -34, 77, 11);
+      ctx.bezierCurveTo(75, 50, 39, 67, -3, 63);
+      ctx.bezierCurveTo(-46, 65, -77, 41, -79, 3);
+      ctx.bezierCurveTo(-82, -41, -48, -67, 0, -46);
+      ctx.fillStyle = skin;
+      ctx.fill();
+      ctx.strokeStyle = '#a13f2b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      oval(ctx, -35, -19, 20, 7, '#ffd0a836');
+      ctx.beginPath();
+      ctx.moveTo(-28, -45);
+      ctx.quadraticCurveTo(-10, -53, -5, -52);
+      ctx.lineTo(6, -68);
+      ctx.lineTo(11, -52);
+      ctx.quadraticCurveTo(29, -59, 40, -55);
+      ctx.lineTo(20, -44);
+      ctx.lineTo(29, -35);
+      ctx.quadraticCurveTo(10, -35, 3, -41);
+      ctx.lineTo(-16, -29);
+      ctx.lineTo(-10, -44);
+      ctx.closePath();
+      ctx.fillStyle = '#526246';
+      ctx.fill();
+      strokeLine(ctx, [[-22, -45], [3, -46], [23, -52]], '#8b9860', 2);
+      ctx.restore();
+    }
+
+    function paintOnion(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(.26);
+      oval(ctx, 15, 46, 72, 26, '#71463354');
+      const skin = ctx.createRadialGradient(-24, -23, 3, 0, 15, 73);
+      skin.addColorStop(0, '#dfabc4');
+      skin.addColorStop(.57, '#b87c9b');
+      skin.addColorStop(1, '#794966');
+      ctx.beginPath();
+      ctx.moveTo(-5, -57);
+      ctx.bezierCurveTo(8, -49, 36, -37, 51, -16);
+      ctx.bezierCurveTo(85, 31, 47, 65, 1, 66);
+      ctx.bezierCurveTo(-45, 65, -72, 42, -61, 8);
+      ctx.bezierCurveTo(-54, -16, -19, -40, -5, -57);
+      ctx.closePath();
+      ctx.fillStyle = skin;
+      ctx.fill();
+      ctx.strokeStyle = '#834e65';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      for (const i of [-2, -1, 0, 1, 2]) {
+        ctx.beginPath();
+        ctx.moveTo(-5 + i * 3, -54 + Math.abs(i) * 2);
+        ctx.bezierCurveTo(i * 28, -13, 4 + i * 35, 37, 3 + i * 11, 64);
+        ctx.strokeStyle = i % 2 === 0 ? '#f5c2cf66' : '#754b6a51';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      strokeLine(ctx, [[-9, -53], [-15, -72], [-12, -79]], '#87575b', 3);
+      strokeLine(ctx, [[-5, -51], [-3, -73], [2, -80]], '#c59088', 3);
+      strokeLine(ctx, [[-3, -50], [6, -66], [12, -69]], '#89625d', 2);
+      strokeLine(ctx, [[-9, 64], [0, 71], [6, 73]], '#745036', 2);
+      strokeLine(ctx, [[8, 63], [16, 68], [22, 68]], '#745036', 2);
+      ctx.restore();
+    }
+
+    function paintDish(ctx, cooked) {
+      ctx.save();
+      ctx.translate(461, 271);
+      ctx.rotate(-.09);
+      ctx.shadowColor = '#0c281eaa';
+      ctx.shadowBlur = 30;
+      ctx.shadowOffsetY = 18;
+      oval(ctx, 0, 10, 271, 167, '#b5a88c');
+      ctx.shadowColor = 'transparent';
+      const glaze = ctx.createLinearGradient(-92, -164, 105, 166);
+      glaze.addColorStop(0, '#fff3cf');
+      glaze.addColorStop(.55, '#efe1bd');
+      glaze.addColorStop(1, '#dbca9f');
+      oval(ctx, 0, 0, 271, 164, glaze, '#f2e3bf', 2);
+      oval(ctx, 0, 0, 248, 147, null, '#aa8157a6', 2);
+      oval(ctx, 0, 0, 243, 142, null, '#aa81575c', 1);
+      const center = ctx.createLinearGradient(40, -118, -26, 127);
+      center.addColorStop(0, '#d5ba89');
+      center.addColorStop(.76, '#f6e5bb');
+      oval(ctx, 0, 2, 204, 117, center, '#e8d5a9', 2);
+      if (cooked) paintSofrito(ctx, 1);
+      else paintSalad(ctx);
+      ctx.restore();
+    }
+
+    function paintSalad(ctx) {
+      const tomatoes = [
+        [-112, -18, 2.6, 1.12], [-61, -54, -2.35, 1.17], [7, -55, -1.37, 1.12],
+        [73, -45, -.85, 1.03], [124, -13, -.09, 1.08], [-115, 32, 2.5, 1.05],
+        [-61, 52, 1.81, 1.12], [13, 56, .36, 1.23], [89, 39, .87, 1.07],
+        [-30, -1, -.65, 1.03], [43, 2, .95, 1.12]
+      ];
+      for (const wedge of tomatoes) paintTomatoWedge(ctx, ...wedge);
+      const onions = [
+        [-125, 15, 1.5, 1.12], [-82, -20, .87, .99], [-19, -40, -.57, 1.02], [53, -35, 2.4, .94],
+        [102, -7, .30, 1.24], [73, 21, 2.10, 1.08], [110, 53, -.2, .74], [17, 31, -1.38, 1.22],
+        [-40, 35, .63, 1.39], [-77, 53, -.36, .86], [35, 69, 1.73, .78]
+      ];
+      for (const slice of onions) paintOnionSlice(ctx, ...slice);
+    }
+
+    function paintTomatoWedge(ctx, x, y, rotation, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.scale(scale, scale);
+      ctx.beginPath();
+      ctx.moveTo(-39, 0);
+      ctx.bezierCurveTo(-23, 32, 24, 32, 39, 0);
+      ctx.quadraticCurveTo(14, -9, -9, -10);
+      ctx.closePath();
+      ctx.shadowColor = '#71352262';
+      ctx.shadowBlur = 7;
+      ctx.shadowOffsetY = 5;
+      ctx.fillStyle = '#ac392b';
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.beginPath();
+      ctx.moveTo(-39, -5);
+      ctx.bezierCurveTo(-22, 23, 24, 23, 39, -5);
+      ctx.quadraticCurveTo(12, -15, -8, -14);
+      ctx.closePath();
+      const flesh = ctx.createLinearGradient(0, -13, 2, 19);
+      flesh.addColorStop(0, '#f1845a');
+      flesh.addColorStop(1, '#de5039');
+      ctx.fillStyle = flesh;
+      ctx.fill();
+      strokeLine(ctx, [[-28, -4], [-13, -2], [4, -4], [24, -2]], '#cc43337f', 2);
+      for (const [seedX, seedY] of [[-19, 2], [-10, 6], [2, 1], [12, 6], [20, 2]]) {
+        oval(ctx, seedX, seedY, 2, 1.2, '#ffd18a');
+      }
+      ctx.restore();
+    }
+
+    function paintOnionSlice(ctx, x, y, rotation, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.scale(scale, scale);
+      ctx.beginPath();
+      ctx.moveTo(-33, 2);
+      ctx.bezierCurveTo(-14, -21, 18, -21, 33, 3);
+      ctx.shadowColor = '#7b3b4855';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 4;
+      ctx.strokeStyle = '#934e77';
+      ctx.lineWidth = 11;
+      ctx.stroke();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#dfadc5';
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.strokeStyle = '#fae1cf';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function paintPan(ctx, progress) {
+      ctx.save();
+      ctx.translate(448, 263);
+      ctx.rotate(-.12);
+      ctx.shadowColor = '#102419aa';
+      ctx.shadowBlur = 26;
+      ctx.shadowOffsetY = 16;
+      roundedRect(ctx, 155, -21, 256, 39, 19, '#352f2a');
+      oval(ctx, 0, 6, 221, 130, '#342d26');
+      ctx.shadowColor = 'transparent';
+      oval(ctx, 0, -7, 221, 126, '#555249', '#858073', 3);
+      oval(ctx, 0, 0, 202, 106, '#372f29', '#1d2622', 4);
+      paintSofrito(ctx, .91);
+      paintSteam(ctx, -21, -54, progress * 2);
+      ctx.restore();
+    }
+
+    function paintSofrito(ctx, scale) {
+      ctx.save();
+      ctx.scale(scale, scale);
+      oval(ctx, 0, 9, 146, 77, '#bb552e72');
+      const sauce = ctx.createRadialGradient(-38, -18, 10, 4, 4, 157);
+      sauce.addColorStop(0, '#bd4c2b');
+      sauce.addColorStop(.64, '#a44327');
+      sauce.addColorStop(1, '#783225');
+      oval(ctx, 0, 4, 150, 73, sauce);
+      const palette = ['#d66536', '#e08c49', '#d2a071', '#bb4c32', '#c16b57', '#e3b17a', '#a8432d'];
+      for (let i = 0; i < 106; i += 1) {
+        const angle = i * 2.39996;
+        const distance = Math.sqrt((i + 1) / 106);
+        const x = Math.cos(angle) * 146 * distance;
+        const y = Math.sin(angle) * 68 * distance;
+        const size = 6 + (i * 11) % 17;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        roundedRect(ctx, -size / 2, -size * .31 + 1.7, size, size * .62, 3, '#7b33266d');
+        roundedRect(ctx, -size / 2, -size * .31, size, size * .62, 3, palette[(i * 17) % palette.length]);
+        if (i % 3 === 0) strokeLine(ctx, [[-size * .26, -size * .14], [size * .15, -size * .17]], '#ffda9955', 1.5);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function paintSteam(ctx, x, y, progress) {
+      ctx.save();
+      ctx.translate(x, y - progress * 23);
+      ctx.globalAlpha *= Math.max(0, (1 - progress) * .67);
+      for (let i = 0; i < 3; i += 1) {
+        const offset = (i - 1) * 58;
+        ctx.beginPath();
+        ctx.moveTo(offset, 11 - i * 4);
+        ctx.bezierCurveTo(offset - 29, -28, offset + 27, -39, offset + 3, -85 - i * 13);
+        ctx.strokeStyle = '#fff0d6';
+        ctx.lineWidth = 8 - i;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ui.table.addEventListener('click', () => cook('table'));
+    ui.pan.addEventListener('click', () => cook('pan'));
+    ui.buyPan.addEventListener('click', buyPan);
+    ui.advance.addEventListener('click', advance);
+    ui.reset.addEventListener('click', () => resetGame(true));
+    ui.demoButton.addEventListener('click', () => {
+      ui.demo.showModal();
+      runDemo();
+    });
+    ui.replay.addEventListener('click', runDemo);
+    ui.closeDemo.addEventListener('click', () => ui.demo.close());
+    ui.demo.addEventListener('close', () => {
+      if (!ui.demo.open) cancelAnimationFrame(demoFrame);
+    });
+    resetGame();
+  </script>
+</body>
+</html>
