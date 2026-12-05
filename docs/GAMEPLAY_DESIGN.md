@@ -1,3 +1,5 @@
+> Diseño histórico de la primera versión. El ciclo vigente se describe en [RHYTHM_DESIGN.md](RHYTHM_DESIGN.md): jornada rítmica y mejoras al terminar.
+
 # Primera jornada de cocina
 
 El encargo de construir el juego deja al equipo las siguientes decisiones de esta iteración. El punto de partida aprobado por el creador es la cocina en primera persona con las tres vistas de Tabla, Sartén y Cliente.

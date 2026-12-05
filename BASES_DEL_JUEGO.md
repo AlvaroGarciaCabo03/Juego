@@ -99,3 +99,12 @@ El creador encarga diseñar e implementar el juego a partir de estas bases. Las 
 - Efectos sonoros cortos para acciones válidas, mediante el bus Efectos de los ajustes.
 
 Reglas, precios, duración base y criterios de aceptación en `docs/GAMEPLAY_DESIGN.md`. El arte aprobado se conserva; las ilustraciones de las manos y el cliente no se convierten en personajes totalmente animados en esta iteración.
+
+
+## Cambio de ciclo: jornada rítmica
+
+El creador sustituye el ciclo de pedidos por jornadas laborales. Cada jornada se reparte en dos mitades de igual duración: cuchillo y sartén. Ambos minijuegos siguen la música, con interacciones distintas. Al terminar se sirven platos y se cobra según el rendimiento de las dos mitades. El árbol de mejoras se abre exclusivamente después del servicio, no durante el trabajo.
+
+Para probar esta dirección se implementa una jornada corta a 100 BPM: cuatro pulsos de entrada, dieciséis de cuchillo y dieciséis de sartén. Las ventanas de acierto, los patrones y los precios son valores de prueba definidos por el equipo, ajustables tras jugar. Reglas y criterios en `docs/RHYTHM_DESIGN.md`.
+
+El progreso económico previo se conserva en su archivo histórico. La prueba rítmica utiliza otro archivo para evitar sobrescribirlo. El antiguo ciclo de aceptar/cortar/cocinar pedidos y comprar entre ellos deja de ser el flujo activo.

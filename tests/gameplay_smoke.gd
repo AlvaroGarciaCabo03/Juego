@@ -7,27 +7,29 @@ var save_path: String
 var kitchen: Control
 var session: Session
 var action: Button
-var navigation: HBoxContainer
+var shop: PanelContainer
 
 
 func _initialize() -> void:
-	call_deferred("run")
+	run.call_deferred()
 
 
 func run() -> void:
 	root.size = Vector2i(1024, 512)
-	save_path = "user://gameplay_smoke_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
-	await open_kitchen()
-	await first_order()
-	await second_order_and_upgrade()
-	await reload_in_progress()
-	check_unlocks_and_goal()
+	var base: String = "user://rhythm_smoke_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	await open_kitchen(base + "_gui.json")
+	await check_rhythm_inputs()
+	await check_pending_and_settled()
 	close_kitchen()
+	clean_save(save_path)
+
+	await open_kitchen(base + "_economy.json")
+	check_scores_and_upgrades()
+	await check_abandoned_shift()
+	close_kitchen()
+	clean_save(save_path)
 	await process_frame
-	for suffix: String in ["", ".bak", ".tmp", ".bak.tmp"]:
-		if FileAccess.file_exists(save_path + suffix):
-			DirAccess.remove_absolute(save_path + suffix)
-	print("Gameplay smoke: ratón, teclado, pedidos, pausa, propina, mejoras, guardado y meta; fallos: ", failures)
+	print("Gameplay smoke: ritmo, dos estaciones, juicios, pausa, árbol, cobro y reapertura; fallos: ", failures)
 	quit(1 if failures else 0)
 
 
@@ -37,12 +39,13 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 
-func open_kitchen() -> void:
+func open_kitchen(path: String) -> void:
+	save_path = path
 	kitchen = load("res://scenes/kitchen.tscn").instantiate()
 	session = kitchen.get_node("GameSession")
-	session.save_path = save_path
+	session.save_path = path
 	action = kitchen.get_node("GameplayUI/Order/Content/Action")
-	navigation = kitchen.get_node("Navigation")
+	shop = kitchen.get_node("GameplayUI/Shop")
 	root.add_child(kitchen)
 	await process_frame
 
@@ -51,169 +54,161 @@ func close_kitchen() -> void:
 	kitchen.free()
 
 
-func first_order() -> void:
-	check(kitchen.current_station == Session.Station.BOARD, "La partida debe empezar en Tabla")
-	check(not action.visible and session.money == 0, "Tabla debe indicar que se visite Cliente")
-	await click(navigation.get_child(Session.Station.CUSTOMER))
+func check_rhythm_inputs() -> void:
+	check(kitchen.current_station == Session.Station.BOARD and action.text == "Empezar jornada", "Tabla debe ofrecer empezar")
+	check(not shop.visible and not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.KNIFE, 1),
+		"El árbol y las compras necesitan una jornada liquidada")
 	await click(action)
-	check(session.phase == Session.Phase.PREP, "Aceptar debe empezar un pedido")
-	check(not session.perform_action(Session.Station.PAN, Session.Action.CUT), "Sartén no permite cortar")
+	check(session.phase == Session.Phase.COUNT_IN, "Empezar debe iniciar cuatro pulsos de entrada")
+	await key(KEY_ESCAPE)
+	var frozen: float = session.elapsed
+	await process_frame
+	await process_frame
+	check(paused and session.elapsed == frozen, "La pausa debe congelar el reloj de las notas")
+	check(session.hit(Session.Hit.CUT) == Session.Judgement.NONE, "La pausa debe rechazar golpes")
+	await key(KEY_ESCAPE)
+	check(not paused, "Escape debe reanudar la jornada")
 
-	await click(navigation.get_child(Session.Station.BOARD))
+	# Use absolute timestamps for timing checks. Inputs still use the real GUI.
+	kitchen.set_process(false)
+	session.advance_to(Session.COUNT_BEATS * Session.BEAT_SECONDS)
+	check(session.phase == Session.Phase.KNIFE, "Tabla debe empezar al cuarto pulso")
+	kitchen.show_station(Session.Station.CUSTOMER)
+	check(kitchen.current_station == Session.Station.BOARD, "La navegación no debe saltar un turno")
+
+	session.advance_to(session.note_time(0))
+	await key(KEY_SPACE)
+	check(session.knife_points == 2 and session.last_judgement == Session.Judgement.PERFECT,
+		"Espacio centrado debe dar Perfecto")
+	await key(KEY_SPACE)
+	check(session.knife_points == 2, "Un segundo golpe sobre la nota no debe puntuar")
+
+	session.advance_to(session.note_time(1) - 0.120)
+	root.push_input(key_event(KEY_SPACE, true, true))
+	await process_frame
+	check(session.next_note == 1, "El eco de mantener pulsado no debe puntuar")
 	await click(kitchen.get_node("GameplayUI/WorkArea"))
-	await click(action)
-	await click(navigation.get_child(Session.Station.CUSTOMER))
-	check(session.cuts == 2 and not action.visible, "Cambiar de vista debe conservar dos cortes")
-	await click(navigation.get_child(Session.Station.BOARD))
-	await click(action)
-	await click(action)
-	check(session.phase == Session.Phase.CHOPPED, "Cuatro cortes deben preparar las verduras")
-
-	await click(navigation.get_child(Session.Station.PAN))
-	await click(action)
-	check(session.phase == Session.Phase.COOKING, "El botón debe iniciar la cocción")
-	check(not session.perform_action(Session.Station.PAN, Session.Action.TURN), "No se puede voltear antes de tiempo")
-	await key(KEY_ESCAPE)
-	var frozen: float = session.cook_elapsed
-	await process_frame
-	await process_frame
-	check(paused and session.cook_elapsed == frozen, "La cocción debe detenerse al pausar")
-	await key(KEY_ESCAPE)
-	check(not paused, "Escape debe reanudar")
-	await click(navigation.get_child(Session.Station.BOARD))
-	await fast_forward(1.0)
-	check(session.phase == Session.Phase.READY, "La cocción debe avanzar al visitar otra vista")
-
-	await click(navigation.get_child(Session.Station.CUSTOMER))
-	await click(action)
-	check(session.money == 12 and session.served == 1, "El primer plato debe pagar 12 monedas")
-	check(not session.perform_action(Session.Station.CUSTOMER, Session.Action.SERVE), "Servir dos veces no puede volver a pagar")
-	var knife: Button = kitchen.get_node("GameplayUI/Shop/Content/Knife")
-	check(knife.disabled and not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.KNIFE), "El saldo insuficiente impide comprar")
-
-
-func second_order_and_upgrade() -> void:
-	await focus_action_from_station(Session.Station.CUSTOMER)
+	check(session.knife_points == 3 and session.last_judgement == Session.Judgement.GOOD,
+		"Un clic a 120 ms debe dar Bien")
+	session.advance_to(session.note_time(2) - 0.210)
 	await key(KEY_SPACE)
-	check(session.phase == Session.Phase.PREP, "Espacio debe activar el botón enfocado")
+	check(session.next_note == 2, "Un golpe temprano fuera de la ventana se ignora")
+	session.advance_to(session.note_time(2) + 0.210)
+	check(session.next_note == 3 and session.last_judgement == Session.Judgement.MISS,
+		"Una nota caducada debe fallar")
 
-	await focus_action_from_station(Session.Station.BOARD)
-	for index: int in range(4):
-		await key(KEY_ENTER)
-	check(session.phase == Session.Phase.CHOPPED, "El teclado debe completar la preparación")
+	session.advance_to(Session.PAN_BEAT * Session.BEAT_SECONDS)
+	check(kitchen.current_station == Session.Station.PAN and session.phase == Session.Phase.PAN,
+		"La segunda mitad debe mostrar Sartén automáticamente")
+	check(session.next_note == Session.NOTES_PER_HALF, "Deben caducar todas las notas de Tabla que ya pasaron")
+	session.advance_to(session.note_time(8))
+	await key(KEY_D)
+	check(session.pan_points == 0 and session.last_judgement == Session.Judgement.MISS, "La dirección contraria consume la nota")
+	await key(KEY_A)
+	check(session.pan_points == 0, "Corregir la dirección de la misma nota no debe puntuar")
+	session.advance_to(session.note_time(9))
+	await click(kitchen.get_node("GameplayUI/Order/Content/PanControls/Right"))
+	session.advance_to(session.note_time(10))
+	await key(KEY_A)
+	check(session.pan_points == 4, "Los botones y A deben reconocer direcciones alternas")
 
-	await focus_action_from_station(Session.Station.PAN)
-	await key(KEY_SPACE)
-	await fast_forward(0.4)
-	await focus_action_from_station(Session.Station.PAN)
-	await key(KEY_SPACE)
-	check(session.turned, "Dar la vuelta dentro de la ventana debe registrar propina")
-	check(not session.perform_action(Session.Station.PAN, Session.Action.TURN), "El mismo plato solo se puede voltear una vez")
-	await fast_forward(1.0)
-
-	await focus_action_from_station(Session.Station.CUSTOMER)
-	await key(KEY_SPACE)
-	check(session.money == 27 and session.served == 2, "Una vuelta acertada debe sumar tres monedas")
-	var knife: Button = kitchen.get_node("GameplayUI/Shop/Content/Knife")
-	check(not knife.disabled, "El primer cuchillo debe estar disponible")
-	await click(knife)
-	check(session.money == 3 and session.upgrade_levels[Session.Upgrade.KNIFE] == 1, "Comprar debe descontar 24 monedas y mejorar el cuchillo")
-	await click(action)
-	await click(navigation.get_child(Session.Station.BOARD))
-	await click(action)
-	check(session.cuts == 2, "El cuchillo mejorado debe cortar dos unidades")
+	session.advance_to(Session.END_BEAT * Session.BEAT_SECONDS)
+	check(kitchen.current_station == Session.Station.CUSTOMER and session.phase == Session.Phase.SERVICE,
+		"El final de la música debe llevar a Cliente")
+	check(action.text == "Servir y cobrar" and not shop.visible, "Antes de servir debe verse el cobro sin árbol")
+	check(not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.PAN, 1),
+		"No se puede comprar antes del cobro")
+	check(session.money == 0 and session.result()["income"] == 9, "El resultado pendiente debe calcular el cobro sin ingresarlo")
 
 
-func reload_in_progress() -> void:
+func check_pending_and_settled() -> void:
 	close_kitchen()
-	await open_kitchen()
-	check(session.phase == Session.Phase.PREP and session.cuts == 2, "La reapertura debe conservar la preparación")
-	check(session.money == 3 and session.served == 2, "La reapertura debe conservar el saldo tras la compra")
-	check(session.upgrade_levels[Session.Upgrade.KNIFE] == 1, "La reapertura debe conservar las mejoras")
-	await click(action)
-	await click(navigation.get_child(Session.Station.PAN))
-	await click(action)
-	await fast_forward(0.4)
-	await click(action)
-	var elapsed: float = session.cook_elapsed
-	close_kitchen()
-	await open_kitchen()
-	check(session.phase == Session.Phase.COOKING and session.turned, "La reapertura debe conservar la cocción y la vuelta")
-	check(absf(session.cook_elapsed - elapsed) < 0.2, "La cocción debe reanudarse donde se guardó")
-	await fast_forward(1.0)
-	await click(navigation.get_child(Session.Station.CUSTOMER))
-	await click(action)
-	check(session.money == 18 and session.served == 3, "Completar el pedido reabierto debe cobrar una vez")
-	close_kitchen()
-	await open_kitchen()
-	check(session.money == 18 and session.served == 3 and session.phase == Session.Phase.OFFER, "Reabrir tras cobrar debe cargar la siguiente oferta")
-	close_kitchen()
-	var backup_path: String = save_path + ".bak"
-	check(FileAccess.file_exists(backup_path), "El guardado debe conservar la copia anterior")
-	DirAccess.remove_absolute(save_path)
-	await open_kitchen()
-	check(session.phase == Session.Phase.READY and session.served == 2, "Debe recuperarse la copia válida si falta el archivo principal")
-	check(session.perform_action(Session.Station.CUSTOMER, Session.Action.SERVE), "La copia recuperada debe seguir siendo jugable")
-	check(session.money == 18 and session.served == 3, "Recuperar copia debe restaurar un pedido y un cobro coherentes")
-
-
-func check_unlocks_and_goal() -> void:
-	# Continue through the normal model actions with an accelerated simulation.
-	for target: int in range(4, Session.JOURNEY_GOAL + 1):
-		var payout: int = session.payment()
-		if target == 6:
-			check(session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.PAN), "Debe poder comprarse la sartén")
-		elif target == 9:
-			check(session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.DISHES), "Debe poder comprarse la vajilla")
-			check(session.payment() == payout + 4, "La vajilla debe sumar cuatro monedas por plato")
-
-		check(session.perform_action(Session.Station.CUSTOMER, Session.Action.ACCEPT), "Debe aparecer otro pedido")
-		while session.phase == Session.Phase.PREP:
-			if not session.perform_action(Session.Station.BOARD, Session.Action.CUT):
-				break
-		check(session.perform_action(Session.Station.PAN, Session.Action.COOK), "Debe poder cocinarse cada receta")
-		if target == 6:
-			check(is_equal_approx(session.cook_seconds(), 6.8), "La sartén mejorada debe reducir la cocción de las verduras a 6,8 segundos")
-			check(not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.DISHES), "Solo se puede comprar entre pedidos")
-		session._process(session.cook_seconds())
-		check(session.perform_action(Session.Station.CUSTOMER, Session.Action.SERVE), "Debe poder servirse cada receta")
-		if target == Session.MUSHROOM_UNLOCK:
-			check(session.recipe()["name"] == "Setas al ajillo", "El cuarto servicio debe desbloquear setas")
-		elif target == Session.RICE_UNLOCK:
-			check(session.recipe()["name"] == "Arroz de la huerta", "El duodécimo servicio debe desbloquear arroz")
-	check(session.served == Session.JOURNEY_GOAL, "Deben poder completarse 24 platos")
-	var journey: Label = kitchen.get_node("GameplayUI/Order/Content/Journey")
-	check(journey.text.contains("Meta cumplida"), "La interfaz debe anunciar el hito de 24 platos")
-	check(session.perform_action(Session.Station.CUSTOMER, Session.Action.ACCEPT), "La meta debe permitir seguir jugando")
-
-
-func focus_action_from_station(station: int) -> void:
-	var nav: Button = navigation.get_child(station)
-	nav.grab_focus()
+	await open_kitchen(save_path)
+	check(session.phase == Session.Phase.SERVICE and kitchen.current_station == Session.Station.CUSTOMER,
+		"La reapertura debe recuperar una jornada terminada sin liquidar")
+	check(session.money == 0 and session.result()["income"] == 9 and not shop.visible,
+		"El servicio pendiente debe restaurarse sin cobro ni árbol")
 	await key(KEY_ENTER)
-	check(kitchen.current_station == station, "Intro debe elegir la estación enfocada")
-	for attempt: int in range(6):
-		if action.has_focus():
-			break
-		await key(KEY_TAB)
-	check(action.has_focus(), "Tab debe llegar a la acción de la estación")
+	check(session.phase == Session.Phase.RESULT and shop.visible and session.money == 9,
+		"Servir con Intro debe cobrar y abrir el árbol")
+	check(not session.settle_shift() and session.money == 9, "Una segunda liquidación no puede volver a cobrar")
+	close_kitchen()
+	await open_kitchen(save_path)
+	check(session.phase == Session.Phase.RESULT and session.shifts == 1 and session.money == 9,
+		"Al reabrir, el cobro ya registrado debe seguir liquidado")
+	check(FileAccess.file_exists(save_path + ".bak"), "Debe existir una copia del registro anterior")
 
 
-func fast_forward(fraction: float) -> void:
-	Engine.time_scale = 16.0
-	var deadline: int = Time.get_ticks_msec() + 3000
-	while session.phase == Session.Phase.COOKING and session.cook_fraction() < fraction and Time.get_ticks_msec() < deadline:
-		await process_frame
-	Engine.time_scale = 1.0
-	check(session.phase == Session.Phase.READY or session.cook_fraction() >= fraction, "La cocción debe avanzar")
+func check_scores_and_upgrades() -> void:
+	check(session.start_shift(), "Debe empezar la jornada vacía")
+	kitchen.set_process(false)
+	session.advance_to(Session.END_BEAT * Session.BEAT_SECONDS)
+	check(session.result()["dishes"] == 0 and session.result()["income"] == 0, "Sin aciertos no debe haber platos ni pago")
+	check(session.settle_shift(), "Una jornada vacía se puede liquidar")
+
+	play_pattern(0.120)
+	check(session.result()["dishes"] == 2 and session.result()["income"] == 16, "Todos Bien deben producir dos platos y 16 monedas")
+	check(session.settle_shift(), "Debe poder cobrarse la jornada de dos platos")
+
+	play_pattern(0.0)
+	check(session.result()["dishes"] == 4 and session.result()["income"] == 40, "Todos Perfecto deben dar cuatro platos y 40 monedas")
+	check(session.settle_shift(), "Debe poder cobrarse una jornada perfecta")
+	check(not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.KNIFE, 2), "El nivel II debe exigir el nivel I")
+	check(not session.buy_upgrade(Session.Station.BOARD, Session.Upgrade.KNIFE, 1), "Las mejoras pertenecen a Cliente")
+	check(session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.KNIFE, 1), "Debe poder comprarse Cuchillo I")
+	check(session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.DISHES, 1), "Debe poder comprarse Vajilla I")
+	check(session.money == 26 and not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.KNIFE, 2),
+		"Comprar debe descontar fondos. 26 no alcanzan para Cuchillo II.")
+
+	play_pattern(0.120)
+	check(session.result()["income"] == 20, "Vajilla I debe pagar 20 monedas por dos platos sin propina")
+	check(session.settle_shift(), "La compra de vajilla debe conservarse al cobrar")
+
+
+func check_abandoned_shift() -> void:
+	var money: int = session.money
+	var shifts: int = session.shifts
+	check(session.start_shift(), "Se puede iniciar otro turno tras comprar")
+	kitchen.set_process(false)
+	session.advance_to(session.note_time(0) + 0.170)
+	check(session.hit(Session.Hit.CUT) == Session.Judgement.GOOD, "Cuchillo I debe admitir un acierto a 170 ms")
+	session.advance_to(session.note_time(8) + 0.170)
+	check(session.hit(Session.Hit.LEFT) == Session.Judgement.NONE, "Sartén sin mejorar no admite 170 ms")
+	close_kitchen()
+	await open_kitchen(save_path)
+	check(session.phase == Session.Phase.RESULT and session.money == money and session.shifts == shifts,
+		"Cerrar durante una jornada debe recuperar el último cierre sin ingreso adicional")
+	check(session.upgrade_levels[Session.Upgrade.KNIFE] == 1 and session.upgrade_levels[Session.Upgrade.DISHES] == 1,
+		"Se deben restaurar las compras en el cierre anterior")
+
+
+func play_pattern(offset: float) -> void:
+	check(session.start_shift(), "La jornada anterior debe permitir otra")
+	kitchen.set_process(false)
+	for index: int in range(Session.TOTAL_NOTES):
+		session.advance_to(session.note_time(index) + offset)
+		session.hit(session.note_hit(index))
+	session.advance_to(Session.END_BEAT * Session.BEAT_SECONDS)
+
+
+func clean_save(path: String) -> void:
+	for suffix: String in ["", ".bak", ".tmp", ".bak.tmp"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
+
+
+func key_event(code: Key, down: bool, echo: bool = false) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = down
+	event.echo = echo
+	return event
 
 
 func key(code: Key) -> void:
 	for down: bool in [true, false]:
-		var event := InputEventKey.new()
-		event.keycode = code
-		event.pressed = down
-		root.push_input(event)
+		root.push_input(key_event(code, down))
 		await process_frame
 
 

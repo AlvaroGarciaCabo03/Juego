@@ -1,34 +1,44 @@
-# Cocina — primera jornada
+# Cocina — prueba de jornada rítmica
 
-Juego incremental de cocina en primera persona, en Godot 4.7.2 y GDScript. Conserva las tres estaciones en pixel art: **Tabla**, **Sartén** y **Cliente**.
+Prototipo en Godot 4.7.2 y GDScript. La jornada ahora consiste en dos minijuegos distintos que siguen una pista original a **100 BPM**. Las mejoras se compran después de trabajar y servir.
 
 ## Jugar
 
-1. Abre `project.godot` en Godot y pulsa **F5**.
-2. Ve a **Cliente** y acepta el pedido.
-3. En **Tabla**, corta hasta completar la preparación.
-4. Ve a **Sartén** y empieza a cocinar. Puedes visitar otras estaciones mientras se cocina.
-5. Da la vuelta cuando lo indique la barra para ganar propina. Es opcional: la comida no se quema.
-6. Cuando esté listo, vuelve a **Cliente** y sirve el plato para cobrar.
-7. Entre pedidos, compra mejoras de cuchillo, sartén o vajilla y acepta el siguiente pedido.
+1. Importa `project.godot` en Godot y pulsa **F5**.
+2. Inicia una jornada y escucha los cuatro pulsos de entrada.
+3. **Cuchillo:** pulsa **Espacio** o el botón de corte cuando las notas lleguen a la marca.
+4. **Sartén:** alterna **A / D**, **← / →** o los botones izquierdo/derecho siguiendo las señales.
+5. Al acabar, **Sirve y cobra**. El resultado de ambos minijuegos determina los platos y el dinero.
+6. Revisa el árbol de mejoras y empieza otra jornada.
 
-El primer plato necesita cuatro cortes y ocho segundos de cocción y paga 12 monedas, o 15 si se gana la propina. Dos platos básicos permiten comprar el primer cuchillo. Las setas se desbloquean tras cuatro entregas; el arroz, tras doce. La primera meta son 24 platos y después se puede seguir jugando. Los valores son una primera propuesta de balance para probar y ajustar.
+La prueba dura 21,6 segundos: cuatro pulsos de entrada y dos mitades de 16 pulsos, de 9,6 segundos cada una. Cada mitad tiene ocho notas. Las notas no se pueden puntuar varias veces; mantener una tecla no sustituye a seguir el ritmo. Una dirección equivocada en Sartén consume esa nota.
 
-El progreso se guarda automáticamente en `user://cooking_progress.json`, con copia de respaldo. Al volver se conserva el pedido, el dinero y el equipo. La cocción no avanza con el juego cerrado. Los ajustes se guardan por separado en `user://settings.cfg`.
+Un acierto Perfecto da dos puntos y uno Bueno da uno. Los platos dependen de la puntuación menor de las dos estaciones, por lo que las dos importan. Una jornada sin aciertos no da dinero; una jornada perfecta da cuatro platos y, sin mejoras, 40 monedas contando propinas.
 
-## Pausa y ajustes
+## Mejoras y guardado
 
-**Esc** o **Pausa** detiene el juego y abre Reanudar, Ajustes y Salir. Salir pide confirmación. Esc desde Ajustes o la confirmación vuelve a Pausa. Tab, flechas y Enter/Espacio permiten manejar los menús con teclado.
+El árbol tiene tres ramas con dos niveles. Cada segundo nivel exige el primero:
 
-Los ajustes incluyen volumen general, música, efectos, pantalla completa, sincronización vertical, movimiento ambiental y restablecimiento. Las acciones de cocina tienen efectos sonoros originales generados por el juego, en el bus SFX. No hay música de fondo todavía.
+- **Cuchillo:** aumenta ligeramente la ventana de acierto Bueno.
+- **Sartén:** aumenta la ventana de acierto Bueno de sus volteos.
+- **Vajilla:** aumenta el ingreso por plato.
 
-## Desarrollo
+Las compras solo están disponibles después de servir y cobrar. Los ajustes siguen en `user://settings.cfg`. El progreso rítmico usa `user://rhythm_progress.json`; el antiguo `cooking_progress.json` permanece intacto y no se utiliza para esta prueba. Cerrar a mitad del trabajo descarta esa ejecución sin cobrar y conserva el progreso anterior. Una jornada terminada pendiente de servicio se puede recuperar y cobrar una vez.
+
+## Pausa y audio
+
+**Esc** o **Pausa** detiene juego y música. Reanudar conserva el mismo punto de la frase. Desde Ajustes o la confirmación de salida, Esc vuelve al menú de pausa. Los ajustes incluyen tres volúmenes, pantalla completa, sincronización vertical y movimiento ambiental.
+
+La pista usa el bus Música y los sonidos de acciones, Efectos. El reloj se obtiene del audio y compensa la latencia de salida. Sin dispositivo de audio se usa el reloj del juego y las señales visuales. Silenciar la música no altera las reglas. Pista y sintetizador original: `assets/audio/README.md`.
+
+## Desarrollo y pruebas
 
 ```sh
+godot --headless --path . --editor --import
 godot --path .
 ```
 
-En Cloud, si las carpetas personales no permiten escritura:
+En Cloud, preparar carpetas escribibles si hace falta:
 
 ```sh
 mkdir -p /workspace/.juego-runtime/{cache,data,config}
@@ -38,17 +48,7 @@ export XDG_CONFIG_HOME=/workspace/.juego-runtime/config
 cd /workspace/Juego
 ```
 
-La aplicación gráfica se inicia desde un terminal del escritorio Cloud para heredar su conexión a la pantalla. Las pruebas sin pantalla se pueden lanzar desde la terminal de automatización.
-
-## Pruebas
-
-Importar recursos primero:
-
-```sh
-godot --headless --path . --editor --import
-```
-
-Usar `XDG_DATA_HOME=/tmp/juego-test-data` para ejecutar pruebas sin modificar una partida personal. Prueba del ciclo jugable y regresiones de navegación, pausa y salida:
+Para las pruebas, utilizar `XDG_DATA_HOME=/tmp/juego-test-data` para no tocar una partida personal:
 
 ```sh
 godot --headless --path . --script res://tests/gameplay_smoke.gd
@@ -57,24 +57,12 @@ godot --headless --path . --script res://tests/pause_smoke.gd
 godot --headless --path . --script res://tests/quit_smoke.gd
 ```
 
-Cada prueba termina con código distinto de cero cuando falla; hay que revisar también los errores de Godot. Las pruebas de navegación envían eventos GUI de ratón, no solo señales de botones.
+Cada prueba debe terminar con código 0 y sin errores de Godot. Las pruebas de interacción envían eventos GUI y de teclado; el modelo permite ensayar juicios y límites de tiempo de forma determinista.
 
-## Archivos
+## Referencias y alcance
 
-- `scenes/kitchen.tscn` y `scripts/kitchen.gd`: escena principal y navegación.
-- `scripts/game_session.gd`: pedidos, recetas, reloj, dinero, mejoras y guardado.
-- `scripts/gameplay_ui.gd`: interfaz de la jornada.
-- `scripts/game_audio.gd`: efectos sonoros sintetizados originales.
-- `scripts/ambience.gd` y `assets/shaders/ambient.gdshader`: ambiente de la cocina.
-- `scenes/pause_menu.tscn`, `scripts/pause_menu.gd` y `scripts/settings_store.gd`: pausa y preferencias.
-- `docs/GAMEPLAY_DESIGN.md`: reglas y criterios de aceptación de la jornada.
-- `BASES_DEL_JUEGO.md`: bases y evolución del concepto.
-- `AGENTS.md`: skills obligatorias y reparto automático de trabajo entre modelos.
+El diseño actual está en `docs/RHYTHM_DESIGN.md`. `docs/GAMEPLAY_DESIGN.md` conserva la primera propuesta de pedidos como histórico. `BASES_DEL_JUEGO.md` registra los cambios del creador y `AGENTS.md` define las skills obligatorias y la coordinación entre modelos.
 
-## Arte y alcance
+Se conserva la ilustración aprobada de Tabla, Sartén y Cliente. Los minijuegos, indicadores y árbol son capas de Godot; las manos y el cliente aún no tienen animaciones completas propias. La fuente Pixelify Sans usa la licencia OFL incluida. El juego no requiere plugins, cuentas ni servicios externos.
 
-El atlas `assets/kitchen_concept.png` adapta el boceto aprobado mediante generación de imagen. Las manos, los utensilios y el cliente siguen siendo parte de las ilustraciones de las tres vistas. El ambiente y la interfaz se dibujan en capas separadas; todavía no hay animaciones completas del personaje ni imágenes distintas por receta. El escalado del viewport es entero para mantener píxeles uniformes.
-
-La fuente Pixelify Sans procede de Google Fonts bajo la licencia OFL incluida en `assets/fonts/OFL.txt`. Las skills instaladas y sus licencias están documentadas en `.agents/skills/SOURCES.md`. No se requieren plugins, cuentas ni servicios externos para jugar.
-
-Capturas de la jornada: [Tabla](docs/jornada-tabla.png), [Sartén](docs/jornada-sarten.png), [Cliente y mejoras](docs/jornada-cliente.png).
+Capturas de la prueba: [Cuchillo](docs/ritmo-cuchillo.png), [Sartén](docs/ritmo-sarten.png), [Servicio](docs/ritmo-cierre.png), [Árbol de mejoras](docs/ritmo-arbol.png).

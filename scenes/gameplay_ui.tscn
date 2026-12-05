@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay_ui.gd" id="1"]
 [ext_resource type="FontFile" path="res://assets/fonts/PixelifySans.ttf" id="2"]
@@ -78,12 +78,6 @@ expand_margin_top = 2.0
 expand_margin_right = 2.0
 expand_margin_bottom = 2.0
 
-[sub_resource type="StyleBoxFlat" id="BarBackground"]
-bg_color = Color(0.30, 0.18, 0.114, 1)
-
-[sub_resource type="StyleBoxFlat" id="BarFill"]
-bg_color = Color(0.902, 0.776, 0.569, 1)
-
 [sub_resource type="StyleBoxEmpty" id="Invisible"]
 
 [sub_resource type="Theme" id="KitchenTheme"]
@@ -101,8 +95,6 @@ Button/styles/normal = SubResource("ButtonUp")
 Button/styles/pressed = SubResource("ButtonPressed")
 Label/colors/font_color = Color(0.99, 0.89, 0.74, 1)
 PanelContainer/styles/panel = SubResource("Panel")
-ProgressBar/styles/background = SubResource("BarBackground")
-ProgressBar/styles/fill = SubResource("BarFill")
 
 [node name="GameplayUI" type="Control"]
 layout_mode = 3
@@ -155,8 +147,13 @@ clip_text = true
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
+offset_left = 265.0
+offset_top = 256.0
+offset_right = 795.0
+offset_bottom = 425.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
+action_mode = 0
 theme_override_styles/normal = SubResource("Invisible")
 theme_override_styles/pressed = SubResource("Invisible")
 theme_override_styles/hover = SubResource("Invisible")
@@ -167,7 +164,7 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -277.0
+offset_left = -324.0
 offset_top = 68.0
 offset_right = -15.0
 offset_bottom = 68.0
@@ -179,40 +176,65 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 5
 
-[node name="Dish" type="Label" parent="Order/Content"]
+[node name="Heading" type="Label" parent="Order/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.77, 0.39, 1)
 theme_override_font_sizes/font_size = 22
-text = "Verduras salteadas"
 
 [node name="Activity" type="Label" parent="Order/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Hay alguien en el mostrador.\nVe a Cliente."
 autowrap_mode = 2
 
-[node name="Progress" type="ProgressBar" parent="Order/Content"]
+[node name="Track" type="Control" parent="Order/Content"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 mouse_filter = 2
-max_value = 1.0
-step = 0.0
-show_percentage = false
 
-[node name="TurnWindow" type="ColorRect" parent="Order/Content/Progress"]
+[node name="Feedback" type="Label" parent="Order/Content"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchor_left = 0.35
-anchor_top = 1.0
-anchor_right = 0.8
-anchor_bottom = 1.0
-offset_top = -2.0
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="Chop" type="Button" parent="Order/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+action_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Cortar · Espacio"
+
+[node name="PanControls" type="HBoxContainer" parent="Order/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
 mouse_filter = 2
-color = Color(0.68, 0.78, 0.47, 1)
+theme_override_constants/separation = 8
+
+[node name="Left" type="Button" parent="Order/Content/PanControls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+action_mode = 0
+text = "A · Izquierda"
+
+[node name="Right" type="Button" parent="Order/Content/PanControls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+action_mode = 0
+text = "D · Derecha"
 
 [node name="Action" type="Button" parent="Order/Content"]
 unique_name_in_owner = true
@@ -222,18 +244,12 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 20
 
-[node name="Journey" type="Label" parent="Order/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "0/24 platos"
-
-[node name="Unlock" type="Label" parent="Order/Content"]
+[node name="Status" type="Label" parent="Order/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.81, 0.72, 0.60, 1)
 theme_override_font_sizes/font_size = 16
-text = "Setas tras 4 platos"
+autowrap_mode = 2
 
 [node name="SaveWarning" type="Label" parent="Order/Content"]
 unique_name_in_owner = true
@@ -241,7 +257,7 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.65, 0.53, 1)
 theme_override_font_sizes/font_size = 15
-text = "No se pudo guardar la partida."
+text = "No se pudo guardar. Vuelve a intentarlo."
 
 [node name="Shop" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -249,38 +265,127 @@ visible = false
 layout_mode = 0
 offset_left = 15.0
 offset_top = 68.0
-offset_right = 283.0
+offset_right = 336.0
 offset_bottom = 68.0
 mouse_filter = 2
 
 [node name="Content" type="VBoxContainer" parent="Shop"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 9
 
 [node name="Title" type="Label" parent="Shop/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.77, 0.39, 1)
 theme_override_font_sizes/font_size = 22
-text = "Mejoras"
+text = "Árbol de mejoras"
 
-[node name="Knife" type="Button" parent="Shop/Content"]
+[node name="Branches" type="HBoxContainer" parent="Shop/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Knife" type="VBoxContainer" parent="Shop/Content/Branches"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 45)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Title" type="Label" parent="Shop/Content/Branches/Knife"]
+layout_mode = 2
+text = "Cuchillo"
+horizontal_alignment = 1
+
+[node name="First" type="Button" parent="Shop/Content/Branches/Knife"]
+custom_minimum_size = Vector2(0, 31)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-alignment = 0
 
-[node name="Pan" type="Button" parent="Shop/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 45)
+[node name="Stem" type="ColorRect" parent="Shop/Content/Branches/Knife"]
+custom_minimum_size = Vector2(2, 5)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.66, 0.43, 0.24, 1)
+
+[node name="Second" type="Button" parent="Shop/Content/Branches/Knife"]
+custom_minimum_size = Vector2(0, 31)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-alignment = 0
 
-[node name="Dishes" type="Button" parent="Shop/Content"]
+[node name="Effect" type="Label" parent="Shop/Content/Branches/Knife"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.81, 0.72, 0.60, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Pan" type="VBoxContainer" parent="Shop/Content/Branches"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 45)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Title" type="Label" parent="Shop/Content/Branches/Pan"]
+layout_mode = 2
+text = "Sartén"
+horizontal_alignment = 1
+
+[node name="First" type="Button" parent="Shop/Content/Branches/Pan"]
+custom_minimum_size = Vector2(0, 31)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-alignment = 0
+
+[node name="Stem" type="ColorRect" parent="Shop/Content/Branches/Pan"]
+custom_minimum_size = Vector2(2, 5)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.66, 0.43, 0.24, 1)
+
+[node name="Second" type="Button" parent="Shop/Content/Branches/Pan"]
+custom_minimum_size = Vector2(0, 31)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+
+[node name="Effect" type="Label" parent="Shop/Content/Branches/Pan"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.81, 0.72, 0.60, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Dishes" type="VBoxContainer" parent="Shop/Content/Branches"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Title" type="Label" parent="Shop/Content/Branches/Dishes"]
+layout_mode = 2
+text = "Vajilla"
+horizontal_alignment = 1
+
+[node name="First" type="Button" parent="Shop/Content/Branches/Dishes"]
+custom_minimum_size = Vector2(0, 31)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+
+[node name="Stem" type="ColorRect" parent="Shop/Content/Branches/Dishes"]
+custom_minimum_size = Vector2(2, 5)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.66, 0.43, 0.24, 1)
+
+[node name="Second" type="Button" parent="Shop/Content/Branches/Dishes"]
+custom_minimum_size = Vector2(0, 31)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+
+[node name="Effect" type="Label" parent="Shop/Content/Branches/Dishes"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.81, 0.72, 0.60, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1

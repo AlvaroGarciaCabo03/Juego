@@ -1,204 +1,255 @@
 extends Node
-## One order at a time. Gameplay time only advances while this node can process.
+## A shift advances on one clock. The register persists completed shifts and purchases.
 
 signal changed
-signal cooking_progress_changed
+signal clock_changed
 
 enum Station { BOARD, PAN, CUSTOMER }
-enum Phase { OFFER, PREP, CHOPPED, COOKING, READY }
-enum Action { NONE, ACCEPT, CUT, COOK, TURN, SERVE }
+enum Phase { IDLE, COUNT_IN, KNIFE, PAN, SERVICE, RESULT }
+enum Hit { CUT, LEFT, RIGHT }
+enum Judgement { NONE, PERFECT, GOOD, MISS }
 enum Upgrade { KNIFE, PAN, DISHES }
 
-const TURN_START: float = 0.35
-const TURN_END: float = 0.80
-const JOURNEY_GOAL: int = 24
-const MUSHROOM_UNLOCK: int = 4
-const RICE_UNLOCK: int = 12
+const BPM: int = 100
+const BEAT_SECONDS: float = 60.0 / BPM
+const COUNT_BEATS: int = 4
+const HALF_BEATS: int = 16
+const PAN_BEAT: int = COUNT_BEATS + HALF_BEATS
+const END_BEAT: int = PAN_BEAT + HALF_BEATS
+const KNIFE_NOTES: Array[int] = [1, 2, 4, 6, 8, 9, 12, 14]
+const PAN_NOTES: Array[int] = [1, 3, 5, 7, 9, 11, 13, 15]
+const NOTES_PER_HALF: int = 8
+const TOTAL_NOTES: int = NOTES_PER_HALF * 2
+const MAX_POINTS: int = NOTES_PER_HALF * 2
+const PERFECT_WINDOW: float = 0.075
+const GOOD_WINDOW: float = 0.155
+const WINDOW_BONUS: float = 0.020
+const TIMING_EPSILON: float = 0.000001
+const PRICE_PER_DISH: int = 8
+const DISH_BONUS: int = 2
+const UPGRADE_COSTS: Array[Array] = [[12, 28], [12, 28], [18, 36]]
+const UPGRADE_LEVELS: int = 2
 
 const SAVE_VERSION: int = 1
-const SAVE_INTERVAL: float = 1.0
 const MAX_SAVE_INT: int = 9007199254740991
-const RECIPES: Array[Dictionary] = [
-	{"name": "Verduras salteadas", "cuts": 4, "seconds": 8.0, "price": 12, "tip": 3},
-	{"name": "Setas al ajillo", "cuts": 6, "seconds": 10.0, "price": 20, "tip": 5},
-	{"name": "Arroz de la huerta", "cuts": 8, "seconds": 12.0, "price": 32, "tip": 8},
-]
-const UPGRADE_NAMES: Array[String] = ["Cuchillo", "Sartén", "Vajilla"]
-const UPGRADE_COSTS: Array[Array] = [[24, 78], [36, 100], [48, 130]]
-const UPGRADE_LEVELS: int = 2
-const PAN_REDUCTION: float = 0.15
-const DISH_BONUS: int = 4
 
-@export var save_path: String = "user://cooking_progress.json"
+@export var save_path: String = "user://rhythm_progress.json"
 
-var phase: Phase = Phase.OFFER
-var cuts: int = 0
-var cook_elapsed: float = 0.0
-var turned: bool = false
+var phase: Phase = Phase.IDLE
+var elapsed: float = 0.0
+var next_note: int = 0
+var knife_points: int = 0
+var pan_points: int = 0
+var perfect_hits: int = 0
+var last_judgement: Judgement = Judgement.NONE
+var judgement_time: float = 0.0
+
 var money: int = 0
-var served: int = 0
+var shifts: int = 0
+var dishes_served: int = 0
 var upgrade_levels: Array[int] = [0, 0, 0]
-var last_payment: int = 0
+var last_result: Dictionary = {}
 var save_error: Error = OK
 
-var _dirty: bool = false
 var _primary_valid: bool = false
-var _checkpoint_elapsed: float = 0.0
+var _pending_result: Dictionary = {}
 
 
 func _ready() -> void:
 	_load_progress()
-	set_process(phase == Phase.COOKING)
 
 
-func _process(delta: float) -> void:
-	cook_elapsed = minf(cook_elapsed + delta, cook_seconds())
-	_dirty = true
-	if cook_elapsed >= cook_seconds():
-		phase = Phase.READY
-		_commit()
-		return
-
-	_checkpoint_elapsed += delta
-	if _checkpoint_elapsed >= SAVE_INTERVAL:
-		_checkpoint()
-	cooking_progress_changed.emit()
+func is_playing() -> bool:
+	return phase in [Phase.COUNT_IN, Phase.KNIFE, Phase.PAN]
 
 
-func _notification(what: int) -> void:
-	if what in [NOTIFICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_EXIT_TREE]:
-		_checkpoint()
-
-
-func recipe() -> Dictionary:
-	return RECIPES[_recipe_index(served)]
-
-
-func cook_seconds() -> float:
-	return float(recipe()["seconds"]) * (1.0 - PAN_REDUCTION * upgrade_levels[Upgrade.PAN])
-
-
-func cook_fraction() -> float:
-	return cook_elapsed / cook_seconds()
-
-
-func can_turn() -> bool:
-	var fraction: float = cook_fraction()
-	return phase == Phase.COOKING and not turned and fraction >= TURN_START and fraction <= TURN_END
-
-
-func payment() -> int:
-	var order: Dictionary = recipe()
-	var price: int = int(order["price"]) + DISH_BONUS * upgrade_levels[Upgrade.DISHES]
-	return price + int(order["tip"]) if turned else price
-
-
-func action_for_station(station: int) -> Action:
-	match phase:
-		Phase.OFFER:
-			if station == Station.CUSTOMER:
-				return Action.ACCEPT
-		Phase.PREP:
-			if station == Station.BOARD:
-				return Action.CUT
-		Phase.CHOPPED:
-			if station == Station.PAN:
-				return Action.COOK
-		Phase.COOKING:
-			if station == Station.PAN and can_turn():
-				return Action.TURN
-		Phase.READY:
-			if station == Station.CUSTOMER:
-				return Action.SERVE
-	return Action.NONE
-
-
-func perform_action(station: int, action: Action) -> bool:
-	if not can_process() or action == Action.NONE or action_for_station(station) != action:
+func start_shift() -> bool:
+	if not can_process() or phase not in [Phase.IDLE, Phase.RESULT]:
 		return false
 
-	match action:
-		Action.ACCEPT:
-			last_payment = 0
-			phase = Phase.PREP
-		Action.CUT:
-			var required: int = int(recipe()["cuts"])
-			cuts = mini(cuts + 1 + upgrade_levels[Upgrade.KNIFE], required)
-			if cuts == required:
-				phase = Phase.CHOPPED
-		Action.COOK:
-			phase = Phase.COOKING
-		Action.TURN:
-			turned = true
-		Action.SERVE:
-			last_payment = payment()
-			money += last_payment
-			served += 1
-			cuts = 0
-			cook_elapsed = 0.0
-			turned = false
-			phase = Phase.OFFER
-	_commit()
-	return true
-
-
-func upgrade_cost(upgrade: int) -> int:
-	if upgrade < 0 or upgrade >= UPGRADE_COSTS.size():
-		return 0
-	var level: int = upgrade_levels[upgrade]
-	return int(UPGRADE_COSTS[upgrade][level]) if level < UPGRADE_LEVELS else 0
-
-
-func buy_upgrade(station: int, upgrade: int) -> bool:
-	var cost: int = upgrade_cost(upgrade)
-	if not can_process() or station != Station.CUSTOMER or phase != Phase.OFFER or cost == 0 or money < cost:
-		return false
-
-	money -= cost
-	upgrade_levels[upgrade] += 1
-	_commit()
-	return true
-
-
-func _commit() -> void:
-	_dirty = true
-	set_process(phase == Phase.COOKING)
-	_checkpoint()
+	elapsed = 0.0
+	next_note = 0
+	knife_points = 0
+	pan_points = 0
+	perfect_hits = 0
+	last_judgement = Judgement.NONE
+	judgement_time = 0.0
+	phase = Phase.COUNT_IN
 	changed.emit()
+	return true
 
 
-func _checkpoint() -> void:
-	if not _dirty:
+func advance_to(seconds: float) -> void:
+	if not can_process() or not is_playing() or not is_finite(seconds):
 		return
 
-	var previous_error: Error = save_error
-	save_error = _save_progress()
-	_dirty = save_error != OK
-	_checkpoint_elapsed = 0.0
-	if _dirty and save_error != previous_error:
-		push_warning("No se pudo guardar la partida (%s)." % error_string(save_error))
+	elapsed = clampf(seconds, elapsed, END_BEAT * BEAT_SECONDS)
+	while next_note < TOTAL_NOTES and elapsed > note_time(next_note) + note_window(next_note) + TIMING_EPSILON:
+		_judge(Judgement.MISS)
+
+	var previous: Phase = phase
+	if elapsed >= END_BEAT * BEAT_SECONDS:
+		phase = Phase.SERVICE
+		_pending_result = _calculate_result()
+		_commit(_progress())
+	elif elapsed >= PAN_BEAT * BEAT_SECONDS:
+		phase = Phase.PAN
+	elif elapsed >= COUNT_BEATS * BEAT_SECONDS:
+		phase = Phase.KNIFE
+
+	if phase != previous:
+		changed.emit()
+	clock_changed.emit()
 
 
-func _save_progress() -> Error:
+func hit(input: Hit) -> Judgement:
+	if not can_process() or phase not in [Phase.KNIFE, Phase.PAN] or next_note >= TOTAL_NOTES:
+		return Judgement.NONE
+	if (phase == Phase.KNIFE) != (next_note < NOTES_PER_HALF):
+		return Judgement.NONE
+	if (phase == Phase.KNIFE) != (input == Hit.CUT):
+		return Judgement.NONE
+
+	var error: float = absf(note_time(next_note) - elapsed)
+	if error > note_window(next_note) + TIMING_EPSILON:
+		return Judgement.NONE
+
+	var judgement: Judgement = Judgement.GOOD
+	if input != note_hit(next_note):
+		judgement = Judgement.MISS
+	elif error <= PERFECT_WINDOW + TIMING_EPSILON:
+		judgement = Judgement.PERFECT
+	_judge(judgement)
+	clock_changed.emit()
+	return judgement
+
+
+func note_time(index: int) -> float:
+	if index < NOTES_PER_HALF:
+		return (COUNT_BEATS + KNIFE_NOTES[index]) * BEAT_SECONDS
+	return (PAN_BEAT + PAN_NOTES[index - NOTES_PER_HALF]) * BEAT_SECONDS
+
+
+func note_hit(index: int) -> Hit:
+	if index < NOTES_PER_HALF:
+		return Hit.CUT
+	return Hit.LEFT if (index - NOTES_PER_HALF) % 2 == 0 else Hit.RIGHT
+
+
+func note_window(index: int) -> float:
+	var tool: Upgrade = Upgrade.KNIFE if index < NOTES_PER_HALF else Upgrade.PAN
+	return GOOD_WINDOW + WINDOW_BONUS * upgrade_levels[tool]
+
+
+func result() -> Dictionary:
+	return last_result if phase == Phase.RESULT else _pending_result
+
+
+func _calculate_result() -> Dictionary:
+	var dishes: int = ceili(float(mini(knife_points, pan_points)) / 4.0)
+	var tip: int = floori(perfect_hits / 2.0) if dishes > 0 else 0
+	return {
+		"knife_points": knife_points,
+		"pan_points": pan_points,
+		"dishes": dishes,
+		"tip": tip,
+		"income": dishes * (PRICE_PER_DISH + DISH_BONUS * upgrade_levels[Upgrade.DISHES]) + tip,
+	}
+
+
+func settle_shift() -> bool:
+	if not can_process() or phase != Phase.SERVICE:
+		return false
+
+	var summary: Dictionary = _pending_result
+	var progress: Dictionary = _progress()
+	progress["money"] = money + int(summary["income"])
+	progress["shifts"] = shifts + 1
+	progress["dishes_served"] = dishes_served + int(summary["dishes"])
+	progress["last_result"] = summary
+	progress["pending_result"] = {}
+	if not _commit(progress):
+		changed.emit()
+		return false
+
+	phase = Phase.RESULT
+	changed.emit()
+	return true
+
+
+func upgrade_cost(upgrade: int, level: int) -> int:
+	if upgrade < 0 or upgrade >= UPGRADE_COSTS.size() or level < 1 or level > UPGRADE_LEVELS:
+		return 0
+	return int(UPGRADE_COSTS[upgrade][level - 1])
+
+
+func buy_upgrade(station: int, upgrade: int, level: int) -> bool:
+	if not can_process() or station != Station.CUSTOMER or phase != Phase.RESULT:
+		return false
+
+	var cost: int = upgrade_cost(upgrade, level)
+	if cost == 0 or level != upgrade_levels[upgrade] + 1 or money < cost:
+		return false
+
+	var progress: Dictionary = _progress()
+	progress["money"] = money - cost
+	progress["upgrade_levels"][upgrade] = level
+	if not _commit(progress):
+		changed.emit()
+		return false
+	changed.emit()
+	return true
+
+
+func _judge(judgement: Judgement) -> void:
+	var points: int = 0
+	if judgement == Judgement.PERFECT:
+		points = 2
+		perfect_hits += 1
+	elif judgement == Judgement.GOOD:
+		points = 1
+
+	if next_note < NOTES_PER_HALF:
+		knife_points += points
+	else:
+		pan_points += points
+	next_note += 1
+	last_judgement = judgement
+	judgement_time = elapsed
+
+
+func _progress() -> Dictionary:
+	return {
+		"version": SAVE_VERSION,
+		"money": money,
+		"shifts": shifts,
+		"dishes_served": dishes_served,
+		"upgrade_levels": upgrade_levels.duplicate(),
+		"last_result": last_result,
+		"pending_result": _pending_result,
+	}
+
+
+func _commit(progress: Dictionary) -> bool:
+	save_error = _save_progress(progress)
+	if save_error != OK:
+		push_warning("No se pudo guardar la jornada (%s)." % error_string(save_error))
+		return false
+
+	_apply_progress(progress)
+	return true
+
+
+func _save_progress(progress: Dictionary) -> Error:
 	var directory_error: Error = DirAccess.make_dir_recursive_absolute(save_path.get_base_dir())
 	if directory_error != OK:
 		return directory_error
 
-	var data: Dictionary = {
-		"version": SAVE_VERSION,
-		"phase": phase,
-		"cuts": cuts,
-		"cook_elapsed": cook_elapsed,
-		"turned": turned,
-		"money": money,
-		"served": served,
-		"upgrade_levels": upgrade_levels,
-	}
 	var pending: String = save_path + ".tmp"
 	var file := FileAccess.open(pending, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	var written: bool = file.store_string(JSON.stringify(data, "", true, true))
+	var written: bool = file.store_string(JSON.stringify(progress, "", true, true))
 	file.flush()
 	var write_error: Error = file.get_error()
 	file.close()
@@ -206,7 +257,6 @@ func _save_progress() -> Error:
 		return write_error if write_error != OK else ERR_FILE_CANT_WRITE
 
 	if _primary_valid and FileAccess.file_exists(save_path):
-		# Preserve the last complete save before replacing the primary file.
 		var backup_pending: String = save_path + ".bak.tmp"
 		var backup_error: Error = DirAccess.copy_absolute(save_path, backup_pending)
 		if backup_error != OK:
@@ -222,20 +272,30 @@ func _save_progress() -> Error:
 
 
 func _load_progress() -> void:
-	var data: Dictionary = _read_progress(save_path)
-	_primary_valid = not data.is_empty()
+	var progress: Dictionary = _read_progress(save_path)
+	_primary_valid = not progress.is_empty()
 	if not _primary_valid:
-		data = _read_progress(save_path + ".bak")
-	if data.is_empty():
+		progress = _read_progress(save_path + ".bak")
+	if progress.is_empty():
 		return
 
-	phase = int(data["phase"]) as Phase
-	cuts = int(data["cuts"])
-	cook_elapsed = float(data["cook_elapsed"])
-	turned = bool(data["turned"])
-	money = int(data["money"])
-	served = int(data["served"])
-	upgrade_levels.assign(data["upgrade_levels"])
+	_apply_progress(progress)
+	phase = Phase.RESULT
+	if not _pending_result.is_empty():
+		phase = Phase.SERVICE
+		elapsed = END_BEAT * BEAT_SECONDS
+		next_note = TOTAL_NOTES
+		knife_points = int(_pending_result["knife_points"])
+		pan_points = int(_pending_result["pan_points"])
+
+
+func _apply_progress(progress: Dictionary) -> void:
+	money = int(progress["money"])
+	shifts = int(progress["shifts"])
+	dishes_served = int(progress["dishes_served"])
+	upgrade_levels.assign(progress["upgrade_levels"])
+	last_result = progress["last_result"]
+	_pending_result = progress["pending_result"]
 
 
 func _read_progress(path: String) -> Dictionary:
@@ -249,55 +309,47 @@ func _read_progress(path: String) -> Dictionary:
 
 	var json := JSON.new()
 	if json.parse(file.get_as_text()) == OK and json.data is Dictionary:
-		var data: Dictionary = json.data
-		if _valid_progress(data):
-			return data
-	push_warning("El archivo de partida %s está incompleto o tiene un formato incompatible." % path)
+		var progress: Dictionary = json.data
+		if _valid_progress(progress):
+			return progress
+	push_warning("El archivo de jornada %s está incompleto o tiene un formato incompatible." % path)
 	return {}
 
 
-func _valid_progress(data: Dictionary) -> bool:
-	if not _is_whole(data.get("version"), SAVE_VERSION, SAVE_VERSION):
+func _valid_progress(progress: Dictionary) -> bool:
+	if not _is_whole(progress.get("version"), SAVE_VERSION, SAVE_VERSION):
 		return false
-	if not _is_whole(data.get("phase"), Phase.OFFER, Phase.READY):
+	if not _is_whole(progress.get("money"), 0, MAX_SAVE_INT):
 		return false
-	if not _is_whole(data.get("served"), 0, MAX_SAVE_INT) or not _is_whole(data.get("money"), 0, MAX_SAVE_INT):
+	if not _is_whole(progress.get("shifts"), 0, MAX_SAVE_INT) or not _is_whole(progress.get("dishes_served"), 0, MAX_SAVE_INT):
 		return false
 
-	var levels: Variant = data.get("upgrade_levels")
-	if not levels is Array or levels.size() != UPGRADE_NAMES.size():
+	var levels: Variant = progress.get("upgrade_levels")
+	if not levels is Array or levels.size() != UPGRADE_COSTS.size():
 		return false
 	for level: Variant in levels:
 		if not _is_whole(level, 0, UPGRADE_LEVELS):
 			return false
 
-	var order: Dictionary = RECIPES[_recipe_index(int(data["served"]))]
-	var required: int = int(order["cuts"])
-	var duration: float = float(order["seconds"]) * (1.0 - PAN_REDUCTION * int(levels[Upgrade.PAN]))
-	var elapsed: Variant = data.get("cook_elapsed")
-	var saved_turned: Variant = data.get("turned")
-	if not (elapsed is float or elapsed is int) or not is_finite(float(elapsed)) or not saved_turned is bool:
+	var summary: Variant = progress.get("last_result")
+	var pending: Variant = progress.get("pending_result")
+	if not summary is Dictionary or not pending is Dictionary:
 		return false
-	if not _is_whole(data.get("cuts"), 0, required):
-		return false
+	if int(progress["shifts"]) == 0:
+		return summary.is_empty() and _valid_summary(pending)
+	return _valid_summary(summary) and (pending.is_empty() or _valid_summary(pending))
 
-	var saved_cuts: int = int(data["cuts"])
-	var saved_elapsed: float = float(elapsed)
-	match int(data["phase"]):
-		Phase.OFFER:
-			return saved_cuts == 0 and saved_elapsed == 0.0 and not saved_turned
-		Phase.PREP:
-			return saved_cuts < required and saved_elapsed == 0.0 and not saved_turned
-		Phase.CHOPPED:
-			return saved_cuts == required and saved_elapsed == 0.0 and not saved_turned
-		Phase.COOKING:
-			return (
-				saved_cuts == required and saved_elapsed >= 0.0 and saved_elapsed < duration
-				and (not saved_turned or saved_elapsed / duration >= TURN_START)
-			)
-		Phase.READY:
-			return saved_cuts == required and is_equal_approx(saved_elapsed, duration)
-	return false
+
+func _valid_summary(summary: Dictionary) -> bool:
+	if summary.is_empty():
+		return false
+	return (
+		_is_whole(summary.get("knife_points"), 0, MAX_POINTS)
+		and _is_whole(summary.get("pan_points"), 0, MAX_POINTS)
+		and _is_whole(summary.get("dishes"), 0, 4)
+		and _is_whole(summary.get("tip"), 0, NOTES_PER_HALF)
+		and _is_whole(summary.get("income"), 0, 4 * (PRICE_PER_DISH + DISH_BONUS * UPGRADE_LEVELS) + NOTES_PER_HALF)
+	)
 
 
 func _is_whole(value: Variant, lower: int, upper: int) -> bool:
@@ -305,11 +357,3 @@ func _is_whole(value: Variant, lower: int, upper: int) -> bool:
 		return false
 	var number: float = float(value)
 	return number >= lower and number <= upper and number == floorf(number)
-
-
-func _recipe_index(completed: int) -> int:
-	if completed < MUSHROOM_UNLOCK:
-		return 0
-	if completed < RICE_UNLOCK:
-		return (completed - MUSHROOM_UNLOCK + 1) % 2
-	return (completed - RICE_UNLOCK + 2) % 3

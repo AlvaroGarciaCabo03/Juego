@@ -13,7 +13,7 @@ Para cualquier trabajo con Godot, leer y aplicar las skills descargadas pertinen
 - Arte 2D: `2d-essentials`.
 - Persistencia, cuando se implemente: `save-load`.
 
-Consultar `BASES_DEL_JUEGO.md`. No convertir propuestas de diseño en requisitos aprobados. La versión actual conserva las tres vistas, el ambiente y la pausa, y añade una primera jornada jugable de pedidos, preparación, cocción, servicio y mejoras. El diseño de esta iteración está en `docs/GAMEPLAY_DESIGN.md`.
+Consultar `BASES_DEL_JUEGO.md`. No convertir propuestas de diseño en requisitos aprobados. La versión actual conserva las tres vistas, el ambiente y la pausa. El ciclo vigente es una jornada rítmica: cuenta de entrada, media jornada de cuchillo, media de sartén, servicio y cobro por rendimiento, y árbol de mejoras solo al finalizar. Consultar `docs/RHYTHM_DESIGN.md`; `docs/GAMEPLAY_DESIGN.md` es histórico.
 
 ## Coordinación automática de modelos
 

@@ -4,8 +4,16 @@ const RATE: int = 22050
 var sounds: Dictionary = {}
 var voices: Array[AudioStreamPlayer] = []
 var next_voice: int = 0
+var _music: AudioStreamPlayer
+var _rhythm_stream: AudioStream
+var _rhythm_active: bool = false
 
 func _ready() -> void:
+	_music = AudioStreamPlayer.new()
+	_music.name = "RhythmMusic"
+	_music.bus = &"Music"
+	add_child(_music)
+	_rhythm_stream = load("res://assets/audio/rhythm_100.wav") as AudioStream
 	for index: int in range(6):
 		var voice := AudioStreamPlayer.new()
 		voice.bus = &"SFX"
@@ -59,8 +67,40 @@ func _make_sound(event: String) -> AudioStreamWAV:
 	return sound
 
 func _exit_tree() -> void:
+	stop_rhythm()
+	_music.stream = null
+	_rhythm_stream = null
 	for voice: AudioStreamPlayer in voices:
 		voice.stop()
 		voice.stream = null
 	sounds.clear()
 	voices.clear()
+
+
+func start_rhythm(bpm: float = 100.0) -> void:
+	stop_rhythm()
+	if not is_equal_approx(bpm, 100.0):
+		push_warning("Esta pista de prueba está compuesta a 100 BPM.")
+		return
+	_rhythm_active = true
+	if _has_audio_output() and _rhythm_stream != null:
+		_music.stream = _rhythm_stream
+		_music.play()
+
+
+func stop_rhythm() -> void:
+	_rhythm_active = false
+	if is_instance_valid(_music):
+		_music.stop()
+
+
+func rhythm_time() -> float:
+	# Negative means no physical output: the gameplay controller uses its delta clock.
+	# Muting Music is not absence of hardware and must never alter timing.
+	if not _rhythm_active or not _has_audio_output() or not _music.playing:
+		return -1.0
+	return maxf(0.0, _music.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
+
+
+func _has_audio_output() -> bool:
+	return DisplayServer.get_name() != "headless" and AudioServer.get_driver_name() != "Dummy"
