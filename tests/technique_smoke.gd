@@ -13,9 +13,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	root.size = Vector2i(1024, 512)
-	var entry: String = ProjectSettings.get_setting("application/run/main_scene")
-	check(entry == "res://scenes/technique_kitchen.tscn", "The technique kitchen must be the main scene")
-	var scene := load(entry) as PackedScene
+	var scene := load("res://scenes/technique_kitchen.tscn") as PackedScene
 	kitchen = scene.instantiate() as Control if scene else null
 	if kitchen == null:
 		quit(1)

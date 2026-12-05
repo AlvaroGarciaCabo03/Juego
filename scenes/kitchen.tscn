@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/kitchen.gd" id="1"]
 
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="4"]
 [ext_resource type="Script" path="res://scripts/game_session.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/gameplay_ui.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/upgrade_screen.tscn" id="7"]
 
 [sub_resource type="ShaderMaterial" id="AmbientMaterial"]
 resource_local_to_scene = true
@@ -108,5 +109,8 @@ theme_override_styles/hover_pressed = SubResource("Hover")
 theme_override_styles/focus = SubResource("Focus")
 
 [node name="GameplayUI" parent="." instance=ExtResource("6")]
+
+[node name="UpgradeScreen" parent="." instance=ExtResource("7")]
+visible = false
 
 [node name="PauseMenu" parent="." instance=ExtResource("4")]

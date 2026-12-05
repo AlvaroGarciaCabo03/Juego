@@ -286,7 +286,7 @@ func _build_game_view() -> void:
 	_phase_label.clip_text = true
 	_place(_phase_label, Rect2(636, 10, 196, 38))
 	_demo_button = _button(_game_view, "OpenDemo", "Modo muestra", _open_demo)
-	_place(_demo_button, Rect2(840, 11, 166, 37))
+	_place(_demo_button, Rect2(840, 466, 166, 37))
 	plate = _mount_plate(_game_view, "Plate")
 
 	var caption := _card(_game_view, "PlateCaption", Rect2(18, 367, 600, 53))

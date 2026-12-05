@@ -9,7 +9,7 @@ Prototipo en Godot 4.7.2 y GDScript. La jornada consiste en dos minijuegos que s
 3. **Cuchillo:** pulsa **Espacio** o el botón de corte cuando las notas lleguen a la marca.
 4. **Sartén:** alterna **A / D**, **← / →** o los botones izquierdo/derecho siguiendo las señales.
 5. Al acabar, **Sirve y cobra**. El resultado de ambos minijuegos determina los platos y el dinero.
-6. Revisa el árbol de mejoras y empieza otra jornada.
+6. Al entregar el plato se abre una pantalla propia del árbol de mejoras. Compra niveles y pulsa **Siguiente jornada** para volver a la cocina.
 
 La prueba dura 21,6 segundos, con cuatro pulsos de entrada y dos mitades de 16 pulsos, de 9,6 segundos cada una. Cada mitad tiene ocho notas. Cada nota puntúa una vez. Mantener una tecla cuenta como una pulsación. Una dirección equivocada en Sartén consume esa nota.
 
@@ -27,7 +27,7 @@ Las compras solo están disponibles después de servir y cobrar. Los ajustes se 
 
 ## Pausa y audio
 
-**Esc** o **Pausa** detiene juego y música. Reanudar conserva el mismo punto de la frase. Desde Ajustes o la confirmación de salida, Esc vuelve al menú de pausa. Los ajustes incluyen tres volúmenes, pantalla completa, sincronización vertical y movimiento ambiental.
+**Esc** o el **engranaje superior** detiene juego y música. Reanudar conserva el mismo punto de la frase. Desde Ajustes o la confirmación de salida, Esc vuelve al menú de pausa. Los ajustes incluyen tres volúmenes, pantalla completa, sincronización vertical y movimiento ambiental.
 
 La pista usa el bus Música y los sonidos de acciones, Efectos. El reloj se obtiene del audio y compensa la latencia de salida. Sin dispositivo de audio se usa el reloj del juego y las señales visuales. Silenciar la música mantiene el pulso del juego. La pista y el sintetizador original se describen en `assets/audio/README.md`.
 
@@ -66,6 +66,12 @@ El diseño activo está en `docs/RHYTHM_DESIGN.md`. `docs/GAMEPLAY_DESIGN.md` co
 
 El prototipo alternativo de ingredientes y técnicas se puede abrir ejecutando `scenes/technique_kitchen.tscn` con **F6** desde el editor. Su diseño está en `docs/TECHNIQUE_DESIGN.md`. `index.html` conserva el antecedente web.
 
-Los minijuegos, indicadores y árbol son capas de Godot sobre la ilustración de Tabla, Sartén y Cliente. La fuente Pixelify Sans usa la licencia OFL incluida. El juego funciona localmente con Godot.
+Los minijuegos e indicadores se dibujan sobre la cocina. El árbol utiliza su propia escena opaca, con las ramas conectadas y el resumen del servicio. La fuente Pixelify Sans usa la licencia OFL incluida. El juego funciona localmente con Godot.
 
-En las capturas se ven las dos estaciones, el servicio y el árbol. [Cuchillo](docs/ritmo-cuchillo.png) · [Sartén](docs/ritmo-sarten.png) · [Servicio](docs/ritmo-cierre.png) · [Árbol de mejoras](docs/ritmo-arbol.png)
+Capturas actuales: [Cocina y engranaje](docs/pausa-arbol-cocina.png) · [Servicio](docs/pausa-arbol-servicio.png) · [Árbol de mejoras](docs/pausa-arbol-mejoras.png) · [Pausa](docs/pausa-arbol-pausa.png)
+
+La pantalla de mejoras oculta completamente la cocina y el comensal. El engranaje de pausa está disponible arriba durante el trabajo y entre jornadas.
+
+Regresión del prototipo alternativo de técnicas: `godot --headless --path . --script res://tests/technique_smoke.gd`. Esta prueba abre su propia escena y no cambia la escena principal.
+
+La pantalla independiente se define en `scenes/upgrade_screen.tscn` y `scripts/upgrade_screen.gd`; las tarjetas de nivel se reutilizan desde `scenes/upgrade_card.tscn`.

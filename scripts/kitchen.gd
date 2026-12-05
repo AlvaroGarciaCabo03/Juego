@@ -3,6 +3,7 @@ extends Control
 
 const Session := preload("res://scripts/game_session.gd")
 const GameplayUI := preload("res://scripts/gameplay_ui.gd")
+const UpgradeScreen := preload("res://scripts/upgrade_screen.gd")
 const ART: Texture2D = preload("res://assets/kitchen_concept.png")
 const STATIONS: Array[String] = ["Tabla", "Sartén", "Cliente"]
 
@@ -14,9 +15,11 @@ var _fallback_elapsed: float = 0.0
 var _music_running: bool = false
 
 @onready var artwork: TextureRect = $Artwork
+@onready var ambience: Control = $Ambience
 @onready var navigation: HBoxContainer = $Navigation
 @onready var game_session: Session = $GameSession
 @onready var gameplay_ui: GameplayUI = $GameplayUI
+@onready var upgrade_screen: UpgradeScreen = $UpgradeScreen
 
 
 func _ready() -> void:
@@ -26,7 +29,9 @@ func _ready() -> void:
 	gameplay_ui.start_requested.connect(game_session.start_shift)
 	gameplay_ui.settle_requested.connect(_settle_shift)
 	gameplay_ui.strike_requested.connect(_strike)
-	gameplay_ui.upgrade_requested.connect(_buy_upgrade)
+	upgrade_screen.bind_session(game_session)
+	upgrade_screen.start_requested.connect(game_session.start_shift)
+	upgrade_screen.upgrade_requested.connect(_buy_upgrade)
 	game_session.changed.connect(_on_session_changed)
 	for index: int in range(navigation.get_child_count()):
 		var button := navigation.get_child(index) as Button
@@ -35,12 +40,10 @@ func _ready() -> void:
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 	set_process(false)
-	if game_session.phase == Session.Phase.RESULT:
-		show_station(Session.Station.CUSTOMER)
 	_on_session_changed()
 	if game_session.phase == Session.Phase.IDLE:
 		show_station(Session.Station.BOARD)
-	gameplay_ui.focus_primary()
+		gameplay_ui.focus_primary()
 
 
 func _process(delta: float) -> void:
@@ -76,14 +79,14 @@ func _exit_tree() -> void:
 
 
 func show_station(index: int) -> void:
-	if index < 0 or index >= STATIONS.size():
+	if game_session.phase == Session.Phase.RESULT or index < 0 or index >= STATIONS.size():
 		return
 	var fixed: int = _fixed_station()
 	if fixed >= 0 and index != fixed:
 		return
 
 	current_station = index
-	$Ambience.select_station(index)
+	ambience.select_station(index)
 	var panel_height: float = ART.get_height() / 3.0
 	panel_texture.region = Rect2(0, index * panel_height, ART.get_width(), panel_height)
 	for child_index: int in range(navigation.get_child_count()):
@@ -107,6 +110,17 @@ func _on_session_changed() -> void:
 		GameAudio.stop_rhythm()
 		_music_running = false
 		set_process(false)
+
+	var showing_upgrades: bool = phase == Session.Phase.RESULT
+	artwork.visible = not showing_upgrades
+	ambience.visible = not showing_upgrades
+	ambience.set_process(not showing_upgrades)
+	navigation.visible = not showing_upgrades
+	gameplay_ui.visible = not showing_upgrades
+	upgrade_screen.visible = showing_upgrades
+	if showing_upgrades:
+		upgrade_screen.focus_primary()
+		return
 
 	var fixed: int = _fixed_station()
 	for child: Node in navigation.get_children():
@@ -151,5 +165,5 @@ func _settle_shift() -> void:
 
 
 func _buy_upgrade(upgrade: int, level: int) -> void:
-	if game_session.buy_upgrade(current_station, upgrade, level):
+	if game_session.buy_upgrade(Session.Station.CUSTOMER, upgrade, level):
 		GameAudio.play("buy")

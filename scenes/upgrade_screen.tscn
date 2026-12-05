@@ -1,0 +1,357 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrade_screen.gd" id="1"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixelifySans.ttf" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/upgrade_card.tscn" id="3"]
+
+[sub_resource type="StyleBoxFlat" id="Card"]
+bg_color = Color(0.16, 0.235, 0.193, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.40, 0.54, 0.43, 1)
+
+[sub_resource type="StyleBoxFlat" id="CardHover"]
+bg_color = Color(0.22, 0.32, 0.25, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.81, 0.71, 0.49, 1)
+
+[sub_resource type="StyleBoxFlat" id="CardPressed"]
+bg_color = Color(0.12, 0.18, 0.15, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.81, 0.71, 0.49, 1)
+
+[sub_resource type="StyleBoxFlat" id="CardDisabled"]
+bg_color = Color(0.12, 0.17, 0.15, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.35, 0.31, 1)
+
+[sub_resource type="StyleBoxFlat" id="CardOwned"]
+bg_color = Color(0.15, 0.22, 0.17, 1)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.49, 0.65, 0.43, 1)
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.88, 0.63, 1)
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="Next"]
+bg_color = Color(0.93, 0.73, 0.43, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.65, 0.45, 0.25, 1)
+
+[sub_resource type="StyleBoxFlat" id="NextHover"]
+bg_color = Color(1, 0.82, 0.54, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.77, 0.56, 0.30, 1)
+
+[sub_resource type="StyleBoxFlat" id="NextPressed"]
+bg_color = Color(0.83, 0.63, 0.37, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.65, 0.45, 0.25, 1)
+
+[sub_resource type="Theme" id="LedgerTheme"]
+default_font = ExtResource("2")
+default_font_size = 18
+Button/styles/focus = SubResource("Focus")
+Label/colors/font_color = Color(0.94, 0.89, 0.78, 1)
+NextShiftButton/base_type = &"Button"
+NextShiftButton/colors/font_color = Color(0.16, 0.12, 0.08, 1)
+NextShiftButton/colors/font_focus_color = Color(0.16, 0.12, 0.08, 1)
+NextShiftButton/colors/font_hover_color = Color(0.16, 0.12, 0.08, 1)
+NextShiftButton/colors/font_pressed_color = Color(0.16, 0.12, 0.08, 1)
+NextShiftButton/styles/hover = SubResource("NextHover")
+NextShiftButton/styles/normal = SubResource("Next")
+NextShiftButton/styles/pressed = SubResource("NextPressed")
+OwnedCard/base_type = &"UpgradeCard"
+OwnedCard/styles/disabled = SubResource("CardOwned")
+UpgradeCard/base_type = &"Button"
+UpgradeCard/styles/disabled = SubResource("CardDisabled")
+UpgradeCard/styles/hover = SubResource("CardHover")
+UpgradeCard/styles/normal = SubResource("Card")
+UpgradeCard/styles/pressed = SubResource("CardPressed")
+
+[node name="UpgradeScreen" type="ColorRect"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.085, 0.12, 0.109, 1)
+theme = SubResource("LedgerTheme")
+script = ExtResource("1")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 15.0
+offset_right = 800.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 38
+text = "Árbol de mejoras"
+
+[node name="Summary" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 34.0
+offset_top = 63.0
+offset_right = 800.0
+offset_bottom = 87.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.77, 0.49, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="Scores" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 34.0
+offset_top = 89.0
+offset_right = 800.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.70, 0.76, 0.70, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="WalletTitle" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -129.0
+offset_top = 15.0
+offset_right = -32.0
+offset_bottom = 35.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.70, 0.76, 0.70, 1)
+theme_override_font_sizes/font_size = 15
+text = "SALDO"
+horizontal_alignment = 2
+
+[node name="Wallet" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -129.0
+offset_top = 33.0
+offset_right = -32.0
+offset_bottom = 66.0
+mouse_filter = 1
+theme_override_colors/font_color = Color(0.96, 0.77, 0.49, 1)
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+
+[node name="HeaderRule" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 32.0
+offset_top = 117.0
+offset_right = -32.0
+offset_bottom = 119.0
+mouse_filter = 2
+color = Color(0.31, 0.35, 0.28, 1)
+
+[node name="Board" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 32.0
+offset_top = 118.0
+offset_right = -32.0
+offset_bottom = 420.0
+mouse_filter = 2
+
+[node name="Branches" type="HBoxContainer" parent="Board"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 34.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Knife" type="Control" parent="Board/Branches"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Board/Branches/Knife"]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 13.0
+offset_bottom = 42.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.64, 0.83, 0.76, 1)
+theme_override_font_sizes/font_size = 25
+text = "Cuchillo"
+horizontal_alignment = 1
+
+[node name="First" parent="Board/Branches/Knife" instance=ExtResource("3")]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 52.0
+offset_right = -16.0
+offset_bottom = 138.0
+theme_type_variation = &"UpgradeCard"
+
+[node name="Second" parent="Board/Branches/Knife" instance=ExtResource("3")]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 162.0
+offset_right = -16.0
+offset_bottom = 248.0
+theme_type_variation = &"UpgradeCard"
+
+[node name="Pan" type="Control" parent="Board/Branches"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Board/Branches/Pan"]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 13.0
+offset_bottom = 42.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.69, 0.60, 1)
+theme_override_font_sizes/font_size = 25
+text = "Sartén"
+horizontal_alignment = 1
+
+[node name="First" parent="Board/Branches/Pan" instance=ExtResource("3")]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 52.0
+offset_right = -16.0
+offset_bottom = 138.0
+theme_type_variation = &"UpgradeCard"
+
+[node name="Second" parent="Board/Branches/Pan" instance=ExtResource("3")]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 162.0
+offset_right = -16.0
+offset_bottom = 248.0
+theme_type_variation = &"UpgradeCard"
+
+[node name="Dishes" type="Control" parent="Board/Branches"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Board/Branches/Dishes"]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 13.0
+offset_bottom = 42.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.79, 0.57, 1)
+theme_override_font_sizes/font_size = 25
+text = "Vajilla"
+horizontal_alignment = 1
+
+[node name="First" parent="Board/Branches/Dishes" instance=ExtResource("3")]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 52.0
+offset_right = -16.0
+offset_bottom = 138.0
+theme_type_variation = &"UpgradeCard"
+
+[node name="Second" parent="Board/Branches/Dishes" instance=ExtResource("3")]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 162.0
+offset_right = -16.0
+offset_bottom = 248.0
+theme_type_variation = &"UpgradeCard"
+
+[node name="FooterRule" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 32.0
+offset_top = 438.0
+offset_right = -32.0
+offset_bottom = 439.0
+mouse_filter = 2
+color = Color(0.31, 0.35, 0.28, 1)
+
+[node name="NextShift" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -304.0
+offset_top = 453.0
+offset_right = -32.0
+offset_bottom = 495.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"NextShiftButton"
+theme_override_font_sizes/font_size = 21
+text = "Siguiente jornada"
+
+[node name="NextShiftHint" type="Label" parent="."]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 454.0
+offset_right = 697.0
+offset_bottom = 474.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.70, 0.76, 0.70, 1)
+theme_override_font_sizes/font_size = 17
+text = "Las mejoras se aplican en la próxima jornada."
+
+[node name="SaveWarning" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 32.0
+offset_top = 476.0
+offset_right = 697.0
+offset_bottom = 497.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.68, 0.56, 1)
+theme_override_font_sizes/font_size = 16
+text = "No se pudo guardar. Vuelve a intentarlo."

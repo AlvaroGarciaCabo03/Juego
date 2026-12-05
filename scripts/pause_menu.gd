@@ -96,10 +96,28 @@ func _build_ui() -> void:
 	add_child(controls)
 	launcher = Button.new()
 	launcher.name = "PauseButton"
-	launcher.text = "Ⅱ  Pausa"
-	launcher.tooltip_text = "Pausar (Esc)"
-	launcher.position = Vector2(854, 466)
-	launcher.size = Vector2(156, 36)
+	launcher.text = ""
+	launcher.icon = load("res://assets/ui/gear.svg") as Texture2D
+	launcher.expand_icon = true
+	launcher.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	launcher.add_theme_constant_override("icon_max_width", 28)
+	launcher.tooltip_text = "Pausa y ajustes (Esc)"
+	launcher.accessibility_name = "Pausa y ajustes"
+	launcher.accessibility_description = "Abrir el menú de pausa. Atajo: Escape."
+	launcher.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	launcher.custom_minimum_size = Vector2(44, 44)
+	launcher.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	launcher.offset_left = -190
+	launcher.offset_right = -146
+	launcher.offset_top = 14
+	launcher.offset_bottom = 58
+	for style_name: String in ["normal", "hover", "pressed", "focus"]:
+		var style: StyleBox = ui_theme.get_stylebox(style_name, "Button").duplicate()
+		style.content_margin_left = 6
+		style.content_margin_right = 6
+		style.content_margin_top = 6
+		style.content_margin_bottom = 6
+		launcher.add_theme_stylebox_override(style_name, style)
 	launcher.pressed.connect(open_pause)
 	controls.add_child(launcher)
 	overlay = ColorRect.new()

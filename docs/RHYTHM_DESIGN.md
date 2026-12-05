@@ -4,7 +4,7 @@ El creador pide una jornada dividida en dos turnos iguales de cuchillo y sartén
 
 ## Una jornada en 21,6 segundos
 
-La Tabla presenta «Empezar jornada» y los controles de ambas estaciones. Una cuenta musical de cuatro pulsos da tiempo a colocar las manos. Después se juegan 9,6 segundos en Tabla y 9,6 en Sartén. El cambio de estación es automático. Al terminar la música, el juego pasa a Cliente y espera la orden «Servir y cobrar». El jugador puede leer el resultado, gastar sus monedas o empezar otra jornada.
+La Tabla presenta «Empezar jornada» y los controles de ambas estaciones. Una cuenta musical de cuatro pulsos da tiempo a colocar las manos. Después se juegan 9,6 segundos en Tabla y 9,6 en Sartén. El cambio de estación es automático. Al terminar la música, el juego pasa a Cliente y espera la orden «Servir y cobrar». Tras entregar y cobrar, el jugador entra en la pantalla independiente del árbol: allí puede leer el resultado, gastar sus monedas o empezar otra jornada.
 
 La música está en 4/4 a 100 pulsos por minuto. Cada pulso dura 0,60 segundos. En esta tabla el pulso cero es el inicio de la pista.
 
@@ -61,3 +61,10 @@ Después de liquidar aparecen tres ramas, cada una con dos nodos sucesivos. La i
 3. La primera nota de cada fase se puede anticipar. Las marcas cruzan el objetivo cuando suenan los pulsos correspondientes, incluso con Música silenciada. Una pausa larga permite continuar desde el mismo punto.
 4. Una jornada vacía, una con todo «Bien» y una perfecta pagan respectivamente 0, 16 y 40 monedas con el equipo inicial. Al reabrir el juego después de cobrar, ese cobro ya figura liquidado.
 5. Se puede cerrar una jornada, invertir en una rama y volver a jugar con una mejora efectiva. Un golpe a 170 ms entra en la ventana «Bien» únicamente en la estación con el primer nivel comprado. Con una mejora de vajilla, dos platos y cero propina pagan 20 monedas.
+
+
+## Pantalla entre jornadas
+
+Después de un servicio liquidado, el árbol ocupa una escena de interfaz independiente con fondo opaco, sin el cliente, el arte de cocina, las pestañas de estaciones ni el HUD rítmico. La sesión de partida permanece viva para conservar saldo y equipo. El resumen distingue los ingresos de la jornada del saldo disponible. Cada rama conecta sus niveles I y II y muestra coste, efecto y estado de compra.
+
+La restauración de una partida en RESULT abre directamente el árbol; una partida en SERVICE mantiene la entrega pendiente en el mostrador. Comprar refresca saldo y estados sin salir de la pantalla ni repetir el cobro. «Siguiente jornada» inicia COUNT_IN y devuelve la vista a la cocina. El engranaje superior y Esc permiten pausar en ambas pantallas.

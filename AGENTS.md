@@ -13,7 +13,7 @@ Para cualquier trabajo con Godot, leer y aplicar las skills descargadas pertinen
 - Arte 2D: `2d-essentials`.
 - Persistencia, cuando se implemente: `save-load`.
 
-Consultar `BASES_DEL_JUEGO.md`. El flujo activo de Godot abre `scenes/kitchen.tscn` y presenta una jornada con dos minijuegos sincronizados a la música, primero Cuchillo y después Sartén. El rendimiento de ambos determina los platos y el cobro. El árbol de mejoras se abre después del servicio. El diseño activo está en `docs/RHYTHM_DESIGN.md`. La prueba de ingredientes y técnicas se conserva como alternativa en `docs/TECHNIQUE_DESIGN.md`, junto con el antecedente HTML.
+Consultar `BASES_DEL_JUEGO.md`. El flujo activo de Godot abre `scenes/kitchen.tscn` y presenta una jornada con dos minijuegos sincronizados a la música, primero Cuchillo y después Sartén. El rendimiento de ambos determina los platos y el cobro. Tras entregar y cobrar, el árbol de mejoras se abre en una pantalla independiente y opaca: no debe aparecer sobre el comensal ni junto al HUD de cocina. El engranaje de pausa permanece arriba tanto en cocina como en mejoras. El diseño activo está en `docs/RHYTHM_DESIGN.md`. La prueba de ingredientes y técnicas se conserva como alternativa en `docs/TECHNIQUE_DESIGN.md`, junto con el antecedente HTML.
 
 ## Coordinación automática de modelos
 

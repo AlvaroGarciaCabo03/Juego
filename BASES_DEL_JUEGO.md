@@ -121,3 +121,8 @@ Se mantienen las reglas de la prueba: ensalada conocida (2 monedas, 1 turno), sa
 ## Regreso a la jornada rítmica
 
 El creador confirma que prefiere los minijuegos rítmicos. La jornada de Cuchillo y Sartén vuelve a ser el flujo principal de Godot, con servicio, cobro y mejoras al terminar. Su diseño se recoge en `docs/RHYTHM_DESIGN.md`. El prototipo de técnicas queda como alternativa.
+
+
+## Pausa superior y pantalla de mejoras
+
+El creador pide que el acceso a la pausa sea un engranaje en la parte superior. Al entregar el plato y liquidar la jornada, la cocina desaparece y se abre una pantalla propia del árbol de mejoras. Debe mostrar las ramas y requisitos, saldo y resultado de la jornada. «Siguiente jornada» vuelve al cuchillo y comienza otra sesión rítmica. Los precios, efectos, guardados y cálculo del cobro se conservan.

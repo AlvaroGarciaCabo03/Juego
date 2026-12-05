@@ -4,7 +4,6 @@ extends Control
 signal start_requested
 signal settle_requested
 signal strike_requested(hit: Session.Hit)
-signal upgrade_requested(upgrade: int, level: int)
 
 const Session := preload("res://scripts/game_session.gd")
 const TEXT := Color("f6dfb1")
@@ -33,8 +32,6 @@ var _station: int = Session.Station.BOARD
 @onready var _work_area: Button = %WorkArea
 @onready var _status: Label = %Status
 @onready var _save_warning: Label = %SaveWarning
-@onready var _shop: PanelContainer = %Shop
-@onready var _branches: Array[VBoxContainer] = [%Knife, %Pan, %Dishes]
 
 
 func _ready() -> void:
@@ -44,9 +41,6 @@ func _ready() -> void:
 	_left.pressed.connect(strike_requested.emit.bind(Session.Hit.LEFT))
 	_right.pressed.connect(strike_requested.emit.bind(Session.Hit.RIGHT))
 	_track.draw.connect(_draw_track)
-	for upgrade: int in range(_branches.size()):
-		_branch_button(upgrade, 1).pressed.connect(upgrade_requested.emit.bind(upgrade, 1))
-		_branch_button(upgrade, 2).pressed.connect(upgrade_requested.emit.bind(upgrade, 2))
 
 
 func bind_session(session: Session) -> void:
@@ -74,9 +68,6 @@ func _refresh() -> void:
 	_money.text = _short_count(_session.money)
 	_money.tooltip_text = "%d monedas" % _session.money
 	_save_warning.visible = _session.save_error != OK
-	_shop.visible = _station == Session.Station.CUSTOMER and _session.phase == Session.Phase.RESULT
-	if _shop.visible:
-		_refresh_shop()
 
 	var counting: bool = _session.phase == Session.Phase.COUNT_IN
 	var chopping: bool = _session.phase == Session.Phase.KNIFE
@@ -110,14 +101,6 @@ func _refresh() -> void:
 		Session.Phase.SERVICE:
 			_show_result()
 			_show_action("Servir y cobrar")
-		Session.Phase.RESULT:
-			if _station == Session.Station.CUSTOMER:
-				_show_result()
-				_show_action("Siguiente jornada")
-			else:
-				_heading.text = "Jornada cerrada"
-				_activity.text = "Ve a Cliente para ver el resultado y las mejoras."
-				_status.text = ""
 	_refresh_clock()
 
 
@@ -221,39 +204,6 @@ func _show_action(label: String) -> void:
 	action_button.show()
 
 
-func _refresh_shop() -> void:
-	for upgrade: int in range(_branches.size()):
-		var current: int = _session.upgrade_levels[upgrade]
-		for level: int in range(1, Session.UPGRADE_LEVELS + 1):
-			var button: Button = _branch_button(upgrade, level)
-			var cost: int = _session.upgrade_cost(upgrade, level)
-			var name_at_level: String = "I" if level == 1 else "II"
-			button.disabled = level != current + 1 or cost > _session.money
-			if level <= current:
-				button.text = "%s · Hecho" % name_at_level
-				button.tooltip_text = "Adquirido"
-			elif level > current + 1:
-				button.text = "%s · %d" % [name_at_level, cost]
-				button.tooltip_text = "Requiere el nivel I · %d monedas" % cost
-			else:
-				button.text = "%s · %d" % [name_at_level, cost]
-				button.tooltip_text = "%d monedas" % cost
-				if button.disabled:
-					button.tooltip_text += " · Faltan %d" % (cost - _session.money)
-
-		var effect: Label = _branches[upgrade].get_node("Effect")
-		var level_shown: int = mini(current + 1, Session.UPGRADE_LEVELS)
-		if upgrade == Session.Upgrade.DISHES:
-			effect.text = "%d por plato" % (Session.PRICE_PER_DISH + level_shown * Session.DISH_BONUS)
-		else:
-			effect.text = "Bien ±%d ms" % roundi((Session.GOOD_WINDOW + level_shown * Session.WINDOW_BONUS) * 1000.0)
-
-
-func _branch_button(upgrade: int, level: int) -> Button:
-	var branch: VBoxContainer = _branches[upgrade]
-	return branch.get_node("First" if level == 1 else "Second")
-
-
 func _short_count(amount: int) -> String:
 	if amount < 10000:
 		return str(amount)
@@ -268,5 +218,5 @@ func _short_count(amount: int) -> String:
 func _request_action() -> void:
 	if _session.phase == Session.Phase.SERVICE:
 		settle_requested.emit()
-	elif _session.phase in [Session.Phase.IDLE, Session.Phase.RESULT]:
+	elif _session.phase == Session.Phase.IDLE:
 		start_requested.emit()

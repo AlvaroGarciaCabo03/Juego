@@ -7,7 +7,7 @@ var save_path: String
 var kitchen: Control
 var session: Session
 var action: Button
-var shop: PanelContainer
+var upgrades: Control
 
 
 func _initialize() -> void:
@@ -24,7 +24,7 @@ func run() -> void:
 	clean_save(save_path)
 
 	await open_kitchen(base + "_economy.json")
-	check_scores_and_upgrades()
+	await check_scores_and_upgrades()
 	await check_abandoned_shift()
 	close_kitchen()
 	clean_save(save_path)
@@ -45,7 +45,7 @@ func open_kitchen(path: String) -> void:
 	session = kitchen.get_node("GameSession")
 	session.save_path = path
 	action = kitchen.get_node("GameplayUI/Order/Content/Action")
-	shop = kitchen.get_node("GameplayUI/Shop")
+	upgrades = kitchen.get_node("UpgradeScreen")
 	root.add_child(kitchen)
 	await process_frame
 
@@ -56,7 +56,7 @@ func close_kitchen() -> void:
 
 func check_rhythm_inputs() -> void:
 	check(kitchen.current_station == Session.Station.BOARD and action.text == "Empezar jornada", "Tabla debe ofrecer empezar")
-	check(not shop.visible and not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.KNIFE, 1),
+	check(not upgrades.visible and not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.KNIFE, 1),
 		"El árbol y las compras necesitan una jornada liquidada")
 	await click(action)
 	check(session.phase == Session.Phase.COUNT_IN, "Empezar debe iniciar cuatro pulsos de entrada")
@@ -115,7 +115,8 @@ func check_rhythm_inputs() -> void:
 	session.advance_to(Session.END_BEAT * Session.BEAT_SECONDS)
 	check(kitchen.current_station == Session.Station.CUSTOMER and session.phase == Session.Phase.SERVICE,
 		"El final de la música debe llevar a Cliente")
-	check(action.text == "Servir y cobrar" and not shop.visible, "Antes de servir debe verse el cobro sin árbol")
+	check(action.text == "Servir y cobrar" and action.is_visible_in_tree() and not upgrades.visible,
+		"Antes de servir debe verse el cobro en Cliente")
 	check(not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.PAN, 1),
 		"No se puede comprar antes del cobro")
 	check(session.money == 0 and session.result()["income"] == 9, "El resultado pendiente debe calcular el cobro sin ingresarlo")
@@ -126,17 +127,43 @@ func check_pending_and_settled() -> void:
 	await open_kitchen(save_path)
 	check(session.phase == Session.Phase.SERVICE and kitchen.current_station == Session.Station.CUSTOMER,
 		"La reapertura debe recuperar una jornada terminada sin liquidar")
-	check(session.money == 0 and session.result()["income"] == 9 and not shop.visible,
+	check(session.money == 0 and session.result()["income"] == 9 and not upgrades.visible,
 		"El servicio pendiente debe restaurarse sin cobro ni árbol")
 	await key(KEY_ENTER)
-	check(session.phase == Session.Phase.RESULT and shop.visible and session.money == 9,
+	check(session.phase == Session.Phase.RESULT and upgrades.is_visible_in_tree() and session.money == 9,
 		"Servir con Intro debe cobrar y abrir el árbol")
+	check_result_screen()
+	var summary: Label = upgrades.get_node("Summary")
+	check("1 plato" in summary.text and "+9 monedas" in summary.text and "1 de propina" in summary.text,
+		"El árbol debe mostrar platos, ingreso y propina del servicio liquidado")
 	check(not session.settle_shift() and session.money == 9, "Una segunda liquidación no puede volver a cobrar")
 	close_kitchen()
 	await open_kitchen(save_path)
 	check(session.phase == Session.Phase.RESULT and session.shifts == 1 and session.money == 9,
 		"Al reabrir, el cobro ya registrado debe seguir liquidado")
+	check_result_screen()
 	check(FileAccess.file_exists(save_path + ".bak"), "Debe existir una copia del registro anterior")
+	var menu: CanvasLayer = kitchen.get_node("PauseMenu")
+	var next_shift: Button = upgrades.get_node("NextShift")
+	await click(menu.launcher)
+	check(paused and upgrades.visible, "El engranaje debe abrir la pausa sobre las mejoras")
+	await click(next_shift)
+	check(session.phase == Session.Phase.RESULT, "Pulsar detrás de la pausa no debe iniciar una jornada")
+	await key(KEY_ESCAPE)
+	check(not paused and session.phase == Session.Phase.RESULT and session.money == 9,
+		"Reanudar debe devolver al árbol sin otro cobro")
+	check_result_screen()
+	await click(next_shift)
+	check(session.phase == Session.Phase.COUNT_IN and kitchen.current_station == Session.Station.BOARD,
+		"Siguiente jornada debe volver a la cocina e iniciar la entrada")
+	check(not upgrades.is_visible_in_tree() and kitchen.get_node("Artwork").is_visible_in_tree(),
+		"La entrada debe restaurar la vista de Tabla y ocultar el árbol")
+
+
+func check_result_screen() -> void:
+	check(upgrades.is_visible_in_tree() and not action.is_visible_in_tree(), "El árbol debe ocupar su propia pantalla")
+	for view: String in ["Artwork", "Ambience", "Navigation", "GameplayUI"]:
+		check(not kitchen.get_node(view).is_visible_in_tree(), "El árbol debe ocultar %s" % view)
 
 
 func check_scores_and_upgrades() -> void:
@@ -154,9 +181,31 @@ func check_scores_and_upgrades() -> void:
 	check(session.result()["dishes"] == 4 and session.result()["income"] == 40, "Todos Perfecto deben dar cuatro platos y 40 monedas")
 	check(session.settle_shift(), "Debe poder cobrarse una jornada perfecta")
 	check(not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.KNIFE, 2), "El nivel II debe exigir el nivel I")
-	check(not session.buy_upgrade(Session.Station.BOARD, Session.Upgrade.KNIFE, 1), "Las mejoras pertenecen a Cliente")
-	check(session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.KNIFE, 1), "Debe poder comprarse Cuchillo I")
-	check(session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.DISHES, 1), "Debe poder comprarse Vajilla I")
+	check(not session.buy_upgrade(Session.Station.BOARD, Session.Upgrade.KNIFE, 1), "Tabla no puede efectuar una compra")
+	close_kitchen()
+	await open_kitchen(save_path)
+	check_result_screen()
+	var first_knife: Button = upgrades.get_node("Board/Branches/Knife/First")
+	var second_knife: Button = upgrades.get_node("Board/Branches/Knife/Second")
+	var first_dishes: Button = upgrades.get_node("Board/Branches/Dishes/First")
+	var wallet: Label = upgrades.get_node("Wallet")
+	check(first_knife.get_node("Price").text == "12 monedas" and "175 ms" in first_knife.get_node("Effect").text,
+		"Cuchillo I debe mostrar su precio y su ventana de acierto")
+	check(second_knife.disabled and second_knife.get_node("Status").text == "Requiere nivel I",
+		"El árbol debe indicar el requisito de Cuchillo II aunque alcance el saldo")
+	await click(second_knife)
+	check(session.money == 56 and session.upgrade_levels[Session.Upgrade.KNIFE] == 0,
+		"Pulsar un nodo bloqueado no debe gastar monedas")
+	await click(first_knife)
+	check(first_knife.disabled and first_knife.get_node("Status").text == "Adquirido" and not second_knife.disabled,
+		"Comprar Cuchillo I tras reabrir debe marcarlo adquirido y habilitar el nivel II")
+	check(wallet.text == "44" and session.upgrade_levels[Session.Upgrade.KNIFE] == 1,
+		"La compra debe descontar el coste y actualizar el saldo visible")
+	await click(first_dishes)
+	check(session.upgrade_levels[Session.Upgrade.DISHES] == 1 and wallet.text == "26",
+		"Comprar Vajilla I debe registrar su efecto y actualizar el saldo")
+	check(second_knife.disabled and second_knife.get_node("Status").text == "Faltan 2 monedas",
+		"El árbol debe recalcular qué compras se pueden pagar")
 	check(session.money == 26 and not session.buy_upgrade(Session.Station.CUSTOMER, Session.Upgrade.KNIFE, 2),
 		"Comprar debe descontar fondos. 26 no alcanzan para Cuchillo II.")
 
@@ -180,6 +229,11 @@ func check_abandoned_shift() -> void:
 		"Cerrar durante una jornada debe recuperar el último cierre sin ingreso adicional")
 	check(session.upgrade_levels[Session.Upgrade.KNIFE] == 1 and session.upgrade_levels[Session.Upgrade.DISHES] == 1,
 		"Se deben restaurar las compras en el cierre anterior")
+	check_result_screen()
+	var second_knife: Button = upgrades.get_node("Board/Branches/Knife/Second")
+	await click(second_knife)
+	check(session.upgrade_levels[Session.Upgrade.KNIFE] == 2 and session.money == money - 28,
+		"El nivel II debe conservar su requisito y su coste después de restaurar")
 
 
 func play_pattern(offset: float) -> void:
