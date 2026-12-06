@@ -1,19 +1,28 @@
 extends Node
-## Original short synthesized cues; no downloaded audio or extra dependencies.
+## Continuous kitchen soundtrack and synthesized action cues.
 const RATE: int = 22050
+const MUSIC_BPM: int = 100
+const BEAT_SECONDS: float = 60.0 / MUSIC_BPM
+const MUSIC_PATH: String = "res://assets/audio/la_cocina_despierta.ogg"
+
 var sounds: Dictionary = {}
 var voices: Array[AudioStreamPlayer] = []
 var next_voice: int = 0
 var _music: AudioStreamPlayer
-var _rhythm_stream: AudioStream
-var _rhythm_active: bool = false
+var _loop_seconds: float = 0.0
+var _last_position: float = 0.0
+var _mixed_music_time: float = 0.0
+var _audible_music_time: float = 0.0
+var _resume_position: float = -1.0
+var _rhythm_anchor: float = -1.0
 
 func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.name = "RhythmMusic"
 	_music.bus = &"Music"
+	_music.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(_music)
-	_rhythm_stream = load("res://assets/audio/rhythm_100.wav") as AudioStream
+	_music.stream = load(MUSIC_PATH) as AudioStream
 	for index: int in range(6):
 		var voice := AudioStreamPlayer.new()
 		voice.bus = &"SFX"
@@ -21,6 +30,24 @@ func _ready() -> void:
 		voices.append(voice)
 	for event: String in ["chop", "cook", "turn", "serve", "buy", "accept", "error"]:
 		sounds[event] = _make_sound(event)
+	if _has_audio_output():
+		_start_music()
+
+
+func _start_music() -> void:
+	if not _music.playing and _music.stream != null:
+		_loop_seconds = _music.stream.get_length()
+		_music.play()
+
+
+func _process(_delta: float) -> void:
+	_update_music_time()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED and is_instance_valid(_music):
+		# The mix timestamp can still belong to a paused buffer.
+		_resume_position = _music.get_playback_position()
 
 func play(event: String) -> void:
 	# Headless test runs have no audible output and need no active playback.
@@ -68,8 +95,9 @@ func _make_sound(event: String) -> AudioStreamWAV:
 
 func _exit_tree() -> void:
 	stop_rhythm()
-	_music.stream = null
-	_rhythm_stream = null
+	if is_instance_valid(_music):
+		_music.stop()
+		_music.stream = null
 	for voice: AudioStreamPlayer in voices:
 		voice.stop()
 		voice.stream = null
@@ -77,29 +105,51 @@ func _exit_tree() -> void:
 	voices.clear()
 
 
-func start_rhythm(bpm: float = 100.0) -> void:
+func start_rhythm(bpm: float = MUSIC_BPM) -> void:
 	stop_rhythm()
-	if not is_equal_approx(bpm, 100.0):
-		push_warning("Esta pista de prueba está compuesta a 100 BPM.")
+	if not is_equal_approx(bpm, MUSIC_BPM):
+		push_warning("La música de cocina está compuesta a %d BPM." % MUSIC_BPM)
 		return
-	_rhythm_active = true
-	if _has_audio_output() and _rhythm_stream != null:
-		_music.stream = _rhythm_stream
-		_music.play()
+	if _music.playing:
+		_update_music_time()
+		_rhythm_anchor = next_beat_time(_audible_music_time)
 
 
 func stop_rhythm() -> void:
-	_rhythm_active = false
-	if is_instance_valid(_music):
-		_music.stop()
+	_rhythm_anchor = -1.0
 
 
 func rhythm_time() -> float:
-	# Negative means no physical output: the gameplay controller uses its delta clock.
-	# Muting Music is not absence of hardware and must never alter timing.
-	if not _rhythm_active or not _has_audio_output() or not _music.playing:
+	# A negative clock tells the kitchen to use its simulated time.
+	if _rhythm_anchor < 0.0 or not _has_audio_output() or not _music.playing:
 		return -1.0
-	return maxf(0.0, _music.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
+	_update_music_time()
+	return maxf(0.0, _audible_music_time - _rhythm_anchor)
+
+
+func _update_music_time() -> void:
+	if not can_process() or not _music.playing or _music.stream_paused:
+		return
+	var position: float = _music.get_playback_position()
+	if position == _resume_position:
+		return
+	_resume_position = -1.0
+	_mixed_music_time += stream_progress(_last_position, position, _loop_seconds)
+	_last_position = position
+	var audible_time: float = _mixed_music_time + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
+	_audible_music_time = maxf(_audible_music_time, audible_time)
+
+
+static func stream_progress(previous: float, position: float, loop_seconds: float) -> float:
+	var progress: float = position - previous
+	if progress < -loop_seconds * 0.5:
+		progress += loop_seconds
+	return progress
+
+
+static func next_beat_time(audible_time: float) -> float:
+	var next_beat: float = (floorf(audible_time / BEAT_SECONDS) + 1.0) * BEAT_SECONDS
+	return next_beat if next_beat > audible_time else next_beat + BEAT_SECONDS
 
 
 func _has_audio_output() -> bool:

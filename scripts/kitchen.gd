@@ -13,11 +13,12 @@ var panel_texture := AtlasTexture.new()
 
 var _previous_phase: Session.Phase = Session.Phase.IDLE
 var _fallback_elapsed: float = 0.0
-var _music_running: bool = false
+var _rhythm_clock_active: bool = false
 
-@onready var artwork: TextureRect = $Artwork
-@onready var ambience: Control = $Ambience
-@onready var cooking: CookingInteraction = $CookingInteraction
+@onready var world_presenter: SubViewportContainer = $WorldPresenter
+@onready var artwork: TextureRect = $WorldPresenter/World/Artwork
+@onready var ambience: Control = $WorldPresenter/World/Ambience
+@onready var cooking: CookingInteraction = $WorldPresenter/World/CookingInteraction
 @onready var station_transition: StationTransition = $StationTransition
 @onready var game_session: Session = $GameSession
 @onready var gameplay_ui: GameplayUI = $GameplayUI
@@ -46,8 +47,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_fallback_elapsed += delta
-	_sync_clock()
+	_sync_clock(delta)
 
 
 func _input(event: InputEvent) -> void:
@@ -59,7 +59,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
-	if _music_running:
+	if _rhythm_clock_active:
 		GameAudio.stop_rhythm()
 
 
@@ -98,14 +98,15 @@ func _on_session_changed() -> void:
 	if phase == Session.Phase.COUNT_IN:
 		_fallback_elapsed = 0.0
 		GameAudio.start_rhythm(Session.BPM)
-		_music_running = true
+		_rhythm_clock_active = true
 		set_process(true)
-	elif phase == Session.Phase.SERVICE and _music_running:
+	elif phase == Session.Phase.SERVICE and _rhythm_clock_active:
 		GameAudio.stop_rhythm()
-		_music_running = false
+		_rhythm_clock_active = false
 		set_process(false)
 
 	var showing_upgrades: bool = phase == Session.Phase.RESULT
+	world_presenter.visible = not showing_upgrades
 	artwork.visible = not showing_upgrades
 	ambience.visible = not showing_upgrades
 	ambience.set_process(not showing_upgrades)
@@ -132,9 +133,13 @@ func _station_for_phase() -> int:
 	return -1
 
 
-func _sync_clock() -> void:
+func _sync_clock(delta: float = 0.0) -> void:
 	var audible_time: float = GameAudio.rhythm_time()
-	game_session.advance_to(audible_time if audible_time >= 0.0 else _fallback_elapsed)
+	if audible_time >= 0.0:
+		_fallback_elapsed = audible_time
+	else:
+		_fallback_elapsed += delta
+	game_session.advance_to(_fallback_elapsed)
 
 
 func _cut() -> void:

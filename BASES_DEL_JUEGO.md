@@ -151,3 +151,8 @@ Una sola familia, Pixelify Sans, para todos los textos generados en Godot. Los f
 ### Jugar mirando la comida
 
 La jornada oculta panel lateral, pista de notas, puntos, pulsos, rótulos y caja. Solo permanece el engranaje. Las marcas rectas se juntan en el filo sobre la zanahoria y los juicios aparecen junto al alimento. En Sartén los aros y el juicio siguen sobre la comida. La cuenta de entrada también ocurre junto al ingrediente. La información de instrucciones se muestra antes de empezar y los resultados al servir. El paso de estación oscurece toda la cocina y revela la siguiente vista en 400 ms sin detener la música.
+
+
+### Una cuadrícula y una canción
+
+Fondo, utensilios, ingredientes, ambiente y señales se renderizan juntos a 256 × 128 y se amplían ×4 sin suavizado en el encuadre base. El píxel del mundo es común en todas las poses. La banda sonora original «La cocina despierta» tiene 32 compases y 128 pulsos a 100 BPM (76,8 s) y se repite durante toda la sesión. No termina con la jornada ni se reinicia al volver a cocinar; cada turno toma su ancla en el siguiente pulso musical. El reloj compensa latencia, mantiene continuidad al repetir el bucle y se congela con la pausa.

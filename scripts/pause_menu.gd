@@ -3,6 +3,8 @@ extends CanvasLayer
 
 const GAME_THEME := preload("res://assets/themes/game_theme.tres")
 
+@export var ambience: Control
+
 var overlay: ColorRect
 var pages: Dictionary = {}
 var page: String = "pause"
@@ -241,7 +243,6 @@ func _reset_settings() -> void:
 	notice.text = "Ajustes restablecidos." if result == OK else "No se han podido guardar los ajustes."
 
 func _apply_motion() -> void:
-	var ambience: Control = get_parent().get_node("Ambience")
 	ambience.motion_enabled = bool(AppSettings.values["ambient_motion"])
 
 func _quit_game() -> void:

@@ -159,13 +159,13 @@ func check_pending_and_settled() -> void:
 	await click(next_shift)
 	check(session.phase == Session.Phase.COUNT_IN and kitchen.current_station == Session.Station.BOARD,
 		"Siguiente jornada debe volver a la cocina e iniciar la entrada")
-	check(not upgrades.is_visible_in_tree() and kitchen.get_node("Artwork").is_visible_in_tree(),
+	check(not upgrades.is_visible_in_tree() and kitchen.get_node("WorldPresenter/World/Artwork").is_visible_in_tree(),
 		"La entrada debe restaurar la vista de Tabla y ocultar el árbol")
 
 
 func check_result_screen() -> void:
 	check(upgrades.is_visible_in_tree() and not action.is_visible_in_tree(), "El árbol debe ocupar su propia pantalla")
-	for view: String in ["Artwork", "Ambience", "CookingInteraction", "StationTransition", "GameplayUI"]:
+	for view: String in ["WorldPresenter/World/Artwork", "WorldPresenter/World/Ambience", "WorldPresenter/World/CookingInteraction", "StationTransition", "GameplayUI"]:
 		check(not kitchen.get_node(view).is_visible_in_tree(), "El árbol debe ocultar %s" % view)
 
 

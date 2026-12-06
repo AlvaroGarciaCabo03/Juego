@@ -4,11 +4,11 @@ El creador pide una jornada dividida en dos turnos iguales de cuchillo y sartén
 
 ## Una jornada en 21,6 segundos
 
-La Tabla presenta «Empezar jornada» y los controles de ambas estaciones. Una cuenta musical de cuatro pulsos da tiempo a colocar las manos. Después se juegan 9,6 segundos en Tabla y 9,6 en Sartén. El cambio de estación es automático. Al terminar la música, el juego pasa a Cliente y espera la orden «Servir y cobrar». Tras entregar y cobrar, el jugador entra en la pantalla independiente del árbol: allí puede leer el resultado, gastar sus monedas o empezar otra jornada.
+La Tabla presenta «Empezar jornada» y los controles de ambas estaciones. Una cuenta musical de cuatro pulsos da tiempo a colocar las manos. Después se juegan 9,6 segundos en Tabla y 9,6 en Sartén. El cambio de estación es automático. Al terminar la jornada, el juego pasa a Cliente mientras la música continúa y espera la orden «Servir y cobrar». Tras entregar y cobrar, el jugador entra en la pantalla independiente del árbol: allí puede leer el resultado, gastar sus monedas o empezar otra jornada.
 
-La música está en 4/4 a 100 pulsos por minuto. Cada pulso dura 0,60 segundos. En esta tabla el pulso cero es el inicio de la pista.
+La música está en 4/4 a 100 pulsos por minuto. Cada pulso dura 0,60 segundos. En esta tabla el pulso cero es el ancla local de la jornada, situada en el siguiente pulso de la pista continua. La pista no se reinicia.
 
-| Fase | Pulsos absolutos | Tiempo de la pista | Control |
+| Fase | Pulsos absolutos | Tiempo local de jornada | Control |
 |---|---|---|---|
 | Cuenta | 0 a 3 | 0 a 2,4 s | Observar los cuatro pulsos |
 | Tabla | 4 a 19 | 2,4 a 12,0 s | Espacio o clic en la tabla |
@@ -50,7 +50,7 @@ Después de liquidar aparecen tres ramas, cada una con dos nodos sucesivos. La i
 ## Contrato de implementación
 
 - **Estados.** Preparación inicial, cuenta, Tabla, Sartén, pendiente de servir y resultado liquidado. La participación en los dos turnos, la liquidación y las compras se validan en el modelo. Un cambio visual de estación nunca adelanta una fase.
-- **Reloj.** La sesión llama a `GameAudio.start_rhythm(100)` al iniciar y a `stop_rhythm()` al terminar. `rhythm_time()` entrega segundos de reproducción compensados por latencia. En ausencia de dispositivo devuelve un valor negativo y la sesión acumula delta pausable. El volumen cero mantiene el reloj. El instante consultado al dibujar y al pulsar pertenece a la misma línea temporal monotónica.
+- **Reloj.** La música empieza al abrir el juego y continúa en servicio y mejoras. La sesión llama a `GameAudio.start_rhythm(100)` al iniciar para anclar su reloj al próximo pulso, y a `stop_rhythm()` al terminar para desacoplarlo sin detener la música. `rhythm_time()` entrega segundos de reproducción compensados por latencia. En ausencia de dispositivo devuelve un valor negativo y la sesión acumula delta pausable. El volumen cero mantiene el reloj. El instante consultado al dibujar y al pulsar pertenece a la misma línea temporal monotónica.
 - **Entrada.** El modelo recibe un corte o la posición del clic sobre la sartén y juzga el instante actual contra la próxima nota pendiente. Cuando se saltan varios fotogramas, caducan todas las notas vencidas. La interfaz consulta fase, tiempo, próximas notas y último juicio. Los efectos de sonido reciben el resultado del modelo.
 - **Persistencia.** Un archivo de progreso propio conserva saldo, niveles y resultados de esta prueba. El prototipo de pedidos anterior conserva su archivo independiente. Un servicio pendiente y uno liquidado se distinguen al restaurar la partida. Saldo y liquidación se escriben conjuntamente, igual que coste y nivel en una compra.
 
@@ -71,3 +71,6 @@ La restauración de una partida en RESULT abre directamente el árbol; una parti
 
 
 La composición, manos animadas y geometría de los círculos se detallan en `INTEGRATED_RHYTHM_DESIGN.md`.
+
+
+La cuadrícula de imagen compartida y el transporte musical continuo se detallan en `PIXEL_MUSIC_DESIGN.md`.

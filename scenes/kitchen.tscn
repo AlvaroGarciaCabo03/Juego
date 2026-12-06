@@ -42,7 +42,27 @@ script = ExtResource("1")
 [node name="GameSession" type="Node" parent="."]
 script = ExtResource("5")
 
-[node name="Artwork" type="TextureRect" parent="."]
+[node name="WorldPresenter" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+stretch = true
+stretch_shrink = 4
+
+[node name="World" type="SubViewport" parent="WorldPresenter"]
+canvas_item_default_texture_filter = 0
+disable_3d = true
+size = Vector2i(256, 128)
+size_2d_override = Vector2i(1024, 512)
+size_2d_override_stretch = true
+render_target_update_mode = 2
+
+[node name="Artwork" type="TextureRect" parent="WorldPresenter/World"]
+texture_filter = 1
 material = SubResource("AmbientMaterial")
 layout_mode = 1
 anchors_preset = 15
@@ -53,7 +73,7 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 
-[node name="Ambience" type="Control" parent="."]
+[node name="Ambience" type="Control" parent="WorldPresenter/World"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -61,7 +81,8 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2")
 
-[node name="CookingInteraction" type="Control" parent="."]
+[node name="CookingInteraction" type="Control" parent="WorldPresenter/World"]
+texture_filter = 1
 material = SubResource("SpriteCutoutMaterial")
 layout_mode = 1
 anchors_preset = 15
@@ -99,4 +120,5 @@ script = ExtResource("11")
 [node name="UpgradeScreen" parent="." instance=ExtResource("7")]
 visible = false
 
-[node name="PauseMenu" parent="." instance=ExtResource("4")]
+[node name="PauseMenu" parent="." node_paths=PackedStringArray("ambience") instance=ExtResource("4")]
+ambience = NodePath("../WorldPresenter/World/Ambience")

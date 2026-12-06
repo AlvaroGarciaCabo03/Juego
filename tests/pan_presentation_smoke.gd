@@ -16,7 +16,7 @@ func _initialize() -> void:
 func run() -> void:
 	var kitchen: Control = load("res://scenes/kitchen.tscn").instantiate()
 	session = kitchen.get_node("GameSession")
-	cooking = kitchen.get_node("CookingInteraction")
+	cooking = kitchen.get_node("WorldPresenter/World/CookingInteraction")
 	session.save_path = "user://pan_presentation_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	root.size = Vector2i(1024, 512)
 	root.add_child(kitchen)

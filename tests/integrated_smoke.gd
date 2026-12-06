@@ -18,7 +18,7 @@ func run() -> void:
 	var scene: PackedScene = load("res://scenes/kitchen.tscn")
 	kitchen = scene.instantiate()
 	session = kitchen.get_node("GameSession")
-	cooking = kitchen.get_node("CookingInteraction")
+	cooking = kitchen.get_node("WorldPresenter/World/CookingInteraction")
 	var path: String = "user://integrated_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	session.save_path = path
 	root.add_child(kitchen)

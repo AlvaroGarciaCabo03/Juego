@@ -14,3 +14,6 @@ En 0.4.0 se refinan los cuatro sprites por referencia con menos detalle fino y c
 
 
 En 0.5.0 se retiran por completo las placas de encabezado y cajas de monedas del atlas y se reconstruye el entorno detrás. No se dejan huecos de interfaz vacíos al ocultar el HUD durante la jornada. Los paneles previos y de servicio pertenecen a Godot y pueden ocultarse.
+
+
+En 0.6.0 todas las capas del mundo se rasterizan en un SubViewport de 256 × 128 y se presentan ×4 con nearest. Se conservan los maestros PNG y sus pivotes; la cuadrícula se aplica después de componer los sprites y sus transformaciones, de modo que no cambie según el objeto. Nearest se fija también en el canvas del viewport y sus capas para evitar interpolación al reducir.

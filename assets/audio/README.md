@@ -1,11 +1,13 @@
-# Música de la prueba rítmica
+# La cocina despierta
 
-`rhythm_100.wav` es una composición original sintetizada para este proyecto: 100 BPM, compás 4/4, 48 pulsos, PCM mono de 16 bits a 22050 Hz. Los cuatro primeros pulsos sirven de cuenta de entrada; después entran bajo y melodía sobre el mismo pulso. La jornada usa los primeros 36 pulsos y detiene la pista al terminar.
+Tema original de la cocina. Dura 76,8 segundos y se repite en 32 compases de 4/4 a 100 BPM. La marimba sintetizada lleva la melodía sobre cuerdas pulsadas, bajo y percusión ligera. La forma AABA desarrolla la melodía sin interrumpir los pulsos que sirven de guía en Cuchillo y Sartén.
 
-No utiliza samples, grabaciones ni melodías descargadas. El código reproducible está en `scripts/tools/make_rhythm_track.gd`:
+La pista suena desde que abre el juego y continúa durante el servicio y las mejoras. Cada jornada empieza su cuenta de entrada en el siguiente pulso de la música, con una espera de hasta 0,6 s. La pausa congela la música y el reloj. El bus Music controla el volumen sin modificar el pulso. Sin salida física, las señales visuales se rigen por el reloj de juego.
+
+El archivo `la_cocina_despierta.ogg` usa Vorbis estéreo a 44,1 kHz. La fuente genera todos los instrumentos y notas mediante síntesis. Para reproducir el archivo con Python, NumPy y FFmpeg, ejecutar desde la raíz del proyecto.
 
 ```sh
-godot --headless --path . --script res://scripts/tools/make_rhythm_track.gd
+python3 scripts/tools/compose_kitchen_music.py
 ```
 
-La música usa el bus Music. GameAudio ofrece el tiempo de reproducción compensado con la latencia de salida para sincronizar las notas; sin dispositivo de audio, el juego usa su reloj de simulación. Silenciar el volumen no cambia el ritmo.
+`rhythm_100.wav` y su generador antiguo se conservan como antecedente. El juego activo utiliza únicamente `la_cocina_despierta.ogg` como banda sonora. El reproductor de música no se detiene ni vuelve a cero al liquidar la jornada.

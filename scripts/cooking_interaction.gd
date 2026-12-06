@@ -6,6 +6,7 @@ signal stir_requested(point: Vector2)
 
 const Session := preload("res://scripts/game_session.gd")
 const NUMBER_FONT: Font = preload("res://assets/fonts/PixelifySans.ttf")
+const PIXEL_SIZE: float = 4.0
 const GOLD := Color("ffc569")
 const CREAM := Color("fff1c8")
 const DARK := Color("301e17")
@@ -60,6 +61,11 @@ var _stir_started: float = -1.0
 var _stir_from := Vector2.ZERO
 var _stir_target := Vector2.ZERO
 var _stir_final: bool = false
+var _pointer_position := Vector2.INF
+
+
+func _ready() -> void:
+	mouse_exited.connect(_clear_pointer)
 
 
 func bind_session(session: Session) -> void:
@@ -167,6 +173,9 @@ func _has_point(point: Vector2) -> bool:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_pointer_position = event.position
+		queue_redraw()
 	if event is not InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
@@ -176,6 +185,11 @@ func _gui_input(event: InputEvent) -> void:
 		cut_requested.emit()
 	elif _session.phase == Session.Phase.PAN:
 		stir_requested.emit(event.position)
+
+
+func _clear_pointer() -> void:
+	_pointer_position = Vector2.INF
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -236,8 +250,8 @@ func _draw_knife_guide() -> void:
 	var at_pulse: bool = absf(seconds_left) <= Session.PERFECT_WINDOW + Session.TIMING_EPSILON
 	var top: Vector2 = cut_contact + Vector2(0, -32)
 	var bottom: Vector2 = cut_contact + Vector2(0, 3)
-	draw_line(top, bottom, Color(DARK, 0.92), 6.0)
-	draw_line(top, bottom, GOLD if at_pulse else Color(CREAM, 0.62), 2.0)
+	draw_line(top, bottom, Color(DARK, 0.92), 2.0 * PIXEL_SIZE)
+	draw_line(top, bottom, GOLD if at_pulse else Color(CREAM, 0.62), PIXEL_SIZE)
 
 	if seconds_left > KNIFE_APPROACH_SECONDS:
 		return
@@ -248,8 +262,8 @@ func _draw_knife_guide() -> void:
 		var lower: Vector2 = (bottom + Vector2(side * guide_distance, 0)).round()
 		var end_cap := Vector2(-side * minf(8.0, guide_distance), 0)
 		var bracket := PackedVector2Array([upper + end_cap, upper, lower, lower + end_cap])
-		draw_polyline(bracket, Color(DARK, alpha), 7.0)
-		draw_polyline(bracket, tint, 3.0)
+		draw_polyline(bracket, Color(DARK, alpha), 2.0 * PIXEL_SIZE)
+		draw_polyline(bracket, tint, PIXEL_SIZE)
 
 
 func carrot_rect(slices: int) -> Rect2:
@@ -373,7 +387,7 @@ func _draw_judgement(center: Vector2, progress: float) -> void:
 		_:
 			return
 	var opacity: float = 1.0 - smoothstep(0.53, 1.0, progress)
-	_draw_centered_text(center, text, 25, Color(_judgement_color(progress), opacity), 6)
+	_draw_centered_text(center, text, 36, Color(_judgement_color(progress), opacity), 6)
 
 
 func _judgement_color(progress: float) -> Color:
@@ -390,13 +404,13 @@ func _draw_target(index: int) -> void:
 	var center: Vector2 = Session.pan_target(index)
 	var timing_error: float = absf(_session.note_time(index) - _session.elapsed)
 	var in_window: bool = timing_error <= _session.note_window(index) + Session.TIMING_EPSILON
-	var hovered: bool = Session.is_pan_target_hit(index, get_local_mouse_position())
+	var hovered: bool = Session.is_pan_target_hit(index, _pointer_position)
 	var tint: Color = GOLD if in_window else CREAM
 	var radius: float = Session.PAN_TARGET_RADIUS
 	var ring: float = approach_radius(index)
 	if ring > radius:
-		draw_arc(center, ring, 0.0, TAU, 64, DARK, 6.0)
-		draw_arc(center, ring, 0.0, TAU, 64, tint, 3.0)
+		draw_arc(center, ring, 0.0, TAU, 64, DARK, 2.0 * PIXEL_SIZE)
+		draw_arc(center, ring, 0.0, TAU, 64, tint, PIXEL_SIZE)
 	draw_circle(center, radius + 3.0, DARK)
 	draw_circle(center, radius, tint)
 	draw_circle(center, radius - (5.0 if hovered else 3.0), TARGET_FILL)

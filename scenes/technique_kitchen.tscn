@@ -81,4 +81,5 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("6")
 
-[node name="PauseMenu" parent="." instance=ExtResource("7")]
+[node name="PauseMenu" parent="." node_paths=PackedStringArray("ambience") instance=ExtResource("7")]
+ambience = NodePath("../Ambience")

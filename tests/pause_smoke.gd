@@ -40,7 +40,7 @@ func run() -> void:
 	root.add_child(kitchen)
 	await process_frame
 	var menu: CanvasLayer = kitchen.get_node("PauseMenu")
-	var ambience: Control = kitchen.get_node("Ambience")
+	var ambience: Control = kitchen.get_node("WorldPresenter/World/Ambience")
 	var preferences: Node = root.get_node("AppSettings")
 	check(session.start_shift(), "Debe poder empezar la jornada")
 	kitchen.set_process(false)

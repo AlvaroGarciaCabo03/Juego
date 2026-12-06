@@ -14,7 +14,7 @@ func run() -> void:
 	root.size = Vector2i(1024, 512)
 	var kitchen: Control = load("res://scenes/kitchen.tscn").instantiate()
 	var session: Session = kitchen.get_node("GameSession")
-	var cooking: Cooking = kitchen.get_node("CookingInteraction")
+	var cooking: Cooking = kitchen.get_node("WorldPresenter/World/CookingInteraction")
 	var path: String = "user://immersive_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	session.save_path = path
 	root.add_child(kitchen)

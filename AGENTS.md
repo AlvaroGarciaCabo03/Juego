@@ -57,3 +57,10 @@ Los sprites se revisan sobre la cocina a tamaño real y en poses de reposo/conta
 ## Jornada sin paneles
 
 Mientras la sesión está en COUNT_IN, KNIFE o PAN, ocultar título, caja, instrucciones, contadores y cualquier pista lateral. El engranaje es el único control fijo. La cuenta y la guía de corte se dibujan junto a la zanahoria; las señales de remover van sobre la sartén. Las instrucciones pertenecen al inicio y el resumen al servicio/mejoras. Los clics de cuchillo se reciben en el ingrediente, no en toda la tabla; Espacio sigue siendo alternativa. El fondo no incluye placas de interfaz. Ver `docs/IMMERSIVE_DESIGN.md`.
+
+
+## Cuadrícula del mundo y música continua
+
+El mundo activo se rasteriza en `WorldPresenter/World`, SubViewport de 256 × 128 con encuadre lógico 1024 × 512. Todos los elementos del mundo comparten píxel de 4 × 4 al presentarse, con nearest explícito tanto al reducir como al ampliar. No modificar la escala de cada sprite para simular una cuadrícula independiente. Las interfaces y menús se componen después para mantener la fuente legible. Conservar puntero y hover en coordenadas lógicas, pausa y prioridad de los menús.
+
+La música original de 100 BPM se reproduce mediante un solo transporte y continúa en servicio, mejoras y jornadas siguientes. `start_rhythm` alinea el turno con el próximo pulso sin reiniciar la pista; `stop_rhythm` desacopla el reloj de juego sin parar el reproductor. Pausar sí congela música y juego; silenciar no cambia la sincronía. El generador y la autoría están documentados en `assets/audio/README.md`. Ver `docs/PIXEL_MUSIC_DESIGN.md`.
