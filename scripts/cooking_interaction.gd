@@ -15,6 +15,9 @@ const APPROACH_SECONDS: float = 1.0
 const APPROACH_PADDING: float = 35.0
 const KNIFE_LIFT := Vector2(8, -49)
 const KNIFE_CONTACT_SECONDS: float = 0.045
+const SLICE_SETTLE_SECONDS: float = 0.25
+const CARROT_ADVANCE_PER_CUT: float = 9.0
+const SLICE_SHADOW := Color(0.21, 0.09, 0.04, 0.29)
 const STIR_REACH_SECONDS: float = 0.075
 const STIR_SWEEP_SECONDS: float = 0.23
 const STIR_RETURN_SECONDS: float = 0.44
@@ -36,6 +39,14 @@ static var _board_surface := PackedVector2Array([
 @export var spoon_texture_bowl := Vector2.ZERO
 @export var spoon_scale: float = 1.0
 @export var spoon_rest := Vector2(400, 350)
+
+@export_group("Carrot")
+@export var carrot_texture: Texture2D
+@export var carrot_region := Rect2()
+@export var carrot_size := Vector2(150, 55)
+@export var carrot_slice_texture: Texture2D
+@export var carrot_slice_region := Rect2()
+@export var carrot_slice_size := Vector2(22, 16)
 
 var _session: Session
 var _station: int = Session.Station.BOARD
@@ -141,18 +152,16 @@ func _draw() -> void:
 
 func _draw_board() -> void:
 	var slice_age: float = _session.elapsed - _last_slice
-	var has_fresh_slice: bool = _last_slice >= 0.0 and slice_age < 0.30
+	var has_fresh_slice: bool = _last_slice >= 0.0 and slice_age < SLICE_SETTLE_SECONDS
 	var shown_slices: int = _slices
 	if has_fresh_slice and slice_age < KNIFE_CONTACT_SECONDS:
 		shown_slices -= 1
 	_draw_carrot(shown_slices)
 	for index: int in range(shown_slices):
-		var offset: Vector2 = SLICE_OFFSETS[index]
+		var progress: float = 1.0
 		if index == shown_slices - 1 and has_fresh_slice:
-			var progress: float = smoothstep(KNIFE_CONTACT_SECONDS, 0.26, slice_age)
-			offset *= progress
-			offset.y -= sin(progress * PI) * 13.0
-		_draw_carrot_slice((cut_contact + offset).round(), index)
+			progress = smoothstep(KNIFE_CONTACT_SECONDS, SLICE_SETTLE_SECONDS, slice_age)
+		_draw_carrot_slice(index, progress)
 
 	if knife_texture:
 		_draw_tool(knife_texture, knife_texture_contact, knife_scale, knife_blade_position())
@@ -164,42 +173,32 @@ func _draw_board() -> void:
 
 
 func _draw_carrot(slices: int) -> void:
-	var length: float = 99.0 - slices * 8.0
-	var crown: Vector2 = cut_contact + Vector2(-length, -8)
-	var base: Vector2 = cut_contact + Vector2(-1, -8)
-	draw_colored_polygon(PackedVector2Array([
-		crown + Vector2(-1, -3), crown + Vector2(-11, -1), crown + Vector2(-26, -6),
-		crown + Vector2(-20, -12), crown + Vector2(-7, -9), crown + Vector2(-17, -19),
-		crown + Vector2(-11, -21), crown + Vector2(-3, -15), crown + Vector2(3, -6),
-	]), Color("49602a"))
-	draw_line(crown + Vector2(-17, -9), crown + Vector2(-1, -4), Color("8ba63f"), 3.0)
-	draw_line(crown + Vector2(-11, -17), crown + Vector2(-3, -9), Color("a5b750"), 2.0)
-	draw_colored_polygon(PackedVector2Array([
-		crown + Vector2(-2, -8), crown + Vector2(6, -13), base + Vector2(-7, -10),
-		base + Vector2(1, -8), base + Vector2(1, 7), base + Vector2(-6, 9),
-		crown + Vector2(8, 12), crown + Vector2(1, 7),
-	]), Color("632b17"))
-	draw_colored_polygon(PackedVector2Array([
-		crown + Vector2(1, -7), crown + Vector2(8, -10), base + Vector2(-7, -8),
-		base + Vector2(-2, -6), base + Vector2(-2, 5), base + Vector2(-7, 7),
-		crown + Vector2(9, 9), crown + Vector2(3, 5),
-	]), Color("ed7920"))
-	draw_line(crown + Vector2(10, -7), base + Vector2(-9, -6), Color("ffb33f"), 3.0)
-	for ratio: float in [0.27, 0.52, 0.76]:
-		var mark: Vector2 = crown.lerp(base, ratio).round()
-		draw_rect(Rect2(mark + Vector2(-1, 0), Vector2(2, 4)), Color("ac4820"))
+	if not carrot_texture or not carrot_region.has_area():
+		return
+
+	# Keep the freshly cut end under the blade and slide the rest forward.
+	var width: float = carrot_size.x - slices * CARROT_ADVANCE_PER_CUT
+	var source: Rect2 = carrot_region
+	source.size.x *= width / carrot_size.x
+	var origin: Vector2 = (cut_contact + Vector2(-width, 5.0 - carrot_size.y)).round()
+	draw_texture_rect_region(carrot_texture, Rect2(origin, Vector2(width, carrot_size.y)), source)
 
 
-func _draw_carrot_slice(at: Vector2, variation: int) -> void:
-	var radius: float = 7.0 + (variation % 3)
-	var shape := PackedVector2Array([
-		at + Vector2(-radius, -3), at + Vector2(-radius + 3, -6), at + Vector2(radius - 3, -6),
-		at + Vector2(radius, -3), at + Vector2(radius, 3), at + Vector2(radius - 3, 6),
-		at + Vector2(-radius + 3, 6), at + Vector2(-radius, 3),
-	])
-	draw_colored_polygon(shape, Color("78351b"))
-	draw_rect(Rect2(at + Vector2(-radius + 2, -3), Vector2(radius * 2 - 4, 6)), Color("ed7920"))
-	draw_rect(Rect2(at + Vector2(-3, -3), Vector2(6, 4)), Color("ffac3a"))
+func _draw_carrot_slice(index: int, progress: float) -> void:
+	if not carrot_slice_texture or not carrot_slice_region.has_area():
+		return
+
+	var ground: Vector2 = (cut_contact + SLICE_OFFSETS[index] * progress).round()
+	var hop: float = sin(progress * PI)
+	var size_factor: float = 0.85 + (index % 3) * 0.075
+	var slice_size: Vector2 = carrot_slice_size * size_factor
+	draw_set_transform(ground + Vector2(0, slice_size.y * 0.35), 0.0, Vector2(1.0, 0.32))
+	draw_circle(Vector2.ZERO, slice_size.x * (0.46 - 0.12 * hop), SLICE_SHADOW)
+
+	var center: Vector2 = (ground - Vector2(0, 13.0 * hop)).round()
+	draw_set_transform(center, hop * -0.5)
+	draw_texture_rect_region(carrot_slice_texture, Rect2(-slice_size / 2.0, slice_size), carrot_slice_region)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_pan() -> void:

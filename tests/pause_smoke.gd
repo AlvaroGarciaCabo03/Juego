@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Session := preload("res://scripts/game_session.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -33,20 +35,26 @@ func run() -> void:
 	root.get_node("AppSettings").reset_preferences()
 	root.size = Vector2i(1024, 512)
 	var kitchen: Control = load("res://scenes/kitchen.tscn").instantiate()
+	var session: Session = kitchen.get_node("GameSession")
+	session.save_path = "user://pause_smoke_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	root.add_child(kitchen)
 	await process_frame
 	var menu: CanvasLayer = kitchen.get_node("PauseMenu")
 	var ambience: Control = kitchen.get_node("Ambience")
 	var preferences: Node = root.get_node("AppSettings")
-	kitchen.show_station(1)
+	check(session.start_shift(), "Debe poder empezar la jornada")
+	kitchen.set_process(false)
+	session.advance_to(Session.PAN_BEAT * Session.BEAT_SECONDS)
 	await escape()
 	check(paused and menu.overlay.visible, "Escape did not pause")
 	var stopped: float = ambience.elapsed
 	await process_frame
 	await process_frame
 	check(ambience.elapsed == stopped, "Ambient motion continued while paused")
-	await click(kitchen.navigation.get_child(2))
-	check(kitchen.current_station == 1, "Paused click navigated behind menu")
+	var held_note: int = session.next_note
+	session.advance_to(Session.END_BEAT * Session.BEAT_SECONDS)
+	check(session.next_note == held_note and kitchen.current_station == Session.Station.PAN,
+		"La pausa debe detener la jornada en Sartén")
 	await click(menu.pages["pause"].get_node("Settings"))
 	check(menu.page == "settings" and paused, "Settings page failed")
 	for index: int in range(10):
@@ -76,7 +84,7 @@ func run() -> void:
 	check(menu.page == "pause", "Escape failed to cancel quit")
 	await click(menu.pages["pause"].get_node("First"))
 	check(not paused and not menu.overlay.visible, "Resume button failed")
-	check(kitchen.current_station == 1, "Resume changed station")
+	check(kitchen.current_station == Session.Station.PAN, "Resume changed station")
 	await click(menu.launcher)
 	check(paused, "Pause button failed")
 	await click(menu.pages["pause"].get_node("Settings"))

@@ -136,3 +136,8 @@ El creador solicita que cada nueva versión reinicie los datos de partida. La li
 ### Interacción integrada en la cocina
 
 El cuchillo se mantiene levantado y baja al hacer clic en la tabla o pulsar Espacio. Solo los aciertos rítmicos cortan y separan rodajas. En la sartén se remueve pulsando círculos numerados sobre la comida cuando su aro se cierra, con una cuchara que acompaña el gesto. Se sustituyen los controles A/D de volteo. Ambas mitades conservan la misma música, puntuación y reparto de la jornada.
+
+
+### Transiciones y arte de ingredientes
+
+Se retira la barra inferior de estaciones: la jornada decide automáticamente cuándo mostrar tabla, sartén y servicio. Un fundido cálido de 270 ms suaviza el cambio sin tapar manos, dianas o HUD ni detener la música. La pausa congela también el fundido. La zanahoria y las rodajas usan sprites con volumen, hojas y piel; cada acierto recorta una sección y la rodaja salta y se asienta sobre su sombra.

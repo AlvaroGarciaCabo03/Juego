@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/kitchen.gd" id="1"]
 
@@ -13,27 +13,19 @@
 [ext_resource type="Texture2D" path="res://assets/spoon_arm.png" id="9"]
 [ext_resource type="Texture2D" path="res://assets/knife_arm.png" id="10"]
 
+[ext_resource type="Script" path="res://scripts/station_transition.gd" id="11"]
+
+[ext_resource type="Texture2D" path="res://assets/carrot.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/carrot_slice.png" id="13"]
+
+[ext_resource type="Shader" path="res://assets/shaders/sprite_cutout.gdshader" id="14"]
+
 [sub_resource type="ShaderMaterial" id="AmbientMaterial"]
 resource_local_to_scene = true
 shader = ExtResource("3")
 
-[sub_resource type="StyleBoxEmpty" id="Empty"]
-
-[sub_resource type="StyleBoxFlat" id="Hover"]
-bg_color = Color(1, 0.8, 0.3, 0.09)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.8, 0.4, 0.8)
-
-[sub_resource type="StyleBoxFlat" id="Focus"]
-bg_color = Color(1, 0.8, 0.3, 0)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.95, 0.65, 1)
+[sub_resource type="ShaderMaterial" id="SpriteCutoutMaterial"]
+shader = ExtResource("14")
 
 [node name="Kitchen" type="Control"]
 layout_mode = 3
@@ -66,7 +58,18 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2")
 
+[node name="StationTransition" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.19, 0.095, 0.05, 0)
+script = ExtResource("11")
+
 [node name="CookingInteraction" type="Control" parent="."]
+material = SubResource("SpriteCutoutMaterial")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -77,63 +80,15 @@ mouse_default_cursor_shape = 2
 script = ExtResource("8")
 knife_texture = ExtResource("10")
 knife_texture_contact = Vector2(491, 548)
-knife_scale = 0.34
+knife_scale = 0.45
 spoon_texture = ExtResource("9")
 spoon_texture_bowl = Vector2(992, 276)
 spoon_scale = 0.25
-
-[node name="NavigationArt" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 194.0
-offset_top = 457.0
-offset_right = 830.0
-offset_bottom = 509.0
-mouse_filter = 2
-
-[node name="Navigation" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 196.0
-offset_top = 460.0
-offset_right = 824.0
-offset_bottom = 506.0
-theme_override_constants/separation = 12
-mouse_filter = 2
-
-[node name="Tabla" type="Button" parent="Navigation"]
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-tooltip_text = "Tabla"
-focus_mode = 2
-theme_override_styles/normal = SubResource("Empty")
-theme_override_styles/pressed = SubResource("Empty")
-theme_override_styles/hover = SubResource("Hover")
-theme_override_styles/hover_pressed = SubResource("Hover")
-theme_override_styles/focus = SubResource("Focus")
-
-[node name="Sarten" type="Button" parent="Navigation"]
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-tooltip_text = "Sartén"
-focus_mode = 2
-theme_override_styles/normal = SubResource("Empty")
-theme_override_styles/pressed = SubResource("Empty")
-theme_override_styles/hover = SubResource("Hover")
-theme_override_styles/hover_pressed = SubResource("Hover")
-theme_override_styles/focus = SubResource("Focus")
-
-[node name="Cliente" type="Button" parent="Navigation"]
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-tooltip_text = "Cliente"
-focus_mode = 2
-theme_override_styles/normal = SubResource("Empty")
-theme_override_styles/pressed = SubResource("Empty")
-theme_override_styles/hover = SubResource("Hover")
-theme_override_styles/hover_pressed = SubResource("Hover")
-theme_override_styles/focus = SubResource("Focus")
+carrot_texture = ExtResource("12")
+carrot_region = Rect2(125, 80, 1835, 569)
+carrot_size = Vector2(180, 60)
+carrot_slice_texture = ExtResource("13")
+carrot_slice_region = Rect2(330, 227, 873, 601)
 
 [node name="GameplayUI" parent="." instance=ExtResource("6")]
 

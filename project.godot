@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Cocina — primer boceto"
-config/version="0.2.0-integrated-rhythm"
+config/version="0.3.0-station-polish"
 run/main_scene="res://scenes/kitchen.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 

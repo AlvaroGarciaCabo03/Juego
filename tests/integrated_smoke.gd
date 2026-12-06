@@ -24,6 +24,9 @@ func run() -> void:
 	root.add_child(kitchen)
 	await process_frame
 	check(cooking.knife_texture != null and cooking.spoon_texture != null, "Los utensilios deben usar las ilustraciones de la escena")
+	check(cooking.carrot_texture != null and cooking.carrot_slice_texture != null
+		and cooking.carrot_region.has_area() and cooking.carrot_slice_region.has_area(),
+		"La zanahoria y las rodajas deben usar las ilustraciones de la escena")
 	check(session.start_shift(), "La jornada debe ofrecer el turno de Tabla")
 	kitchen.set_process(false)
 	await check_knife_gesture()

@@ -40,3 +40,8 @@ El jugador pulsa una vez por disco. Un acierto arrastra la cuchara en un arco co
 3. Con zoom entero o pantalla completa, verificar que pulsar en el disco visible y en el borde de la tabla conserva la correspondencia con el dibujo. Comprobar que el engranaje abre la pausa sin cortar ni remover.
 4. Completar ambas mitades con el equipo inicial. Una jornada vacía paga 0, ocho «Bien» por estación pagan 16 y dieciséis «Perfecto» pagan 40. Ocho aciertos en una estación y cero en la otra producen cero platos. Los precios, mejoras y archivos de guardado siguen la jornada rítmica existente.
 5. Servir, reabrir el árbol, comprar una mejora y comenzar otra jornada. La nueva jornada arranca en la tabla con el cuchillo alzado, el ingrediente inicial y la cuenta de cuatro pulsos.
+
+
+## Pulido de estaciones (0.3.0)
+
+Se eliminan navegación manual y rótulos inferiores del atlas. La fase decide la vista. Al cambiar, un velo cálido de opacidad máxima 0,32 cae a cero en 270 ms sobre el fondo, por debajo de herramientas, objetivos e interfaz. No intercepta clics, se pausa con la jornada y reemplaza cualquier fundido pendiente. Con movimiento ambiental desactivado su intensidad baja a 0,16. La zanahoria y las rodajas se dibujan mediante texturas por referencia, con recorte del cuerpo y salto/rotación breve sobre una sombra al cortar.

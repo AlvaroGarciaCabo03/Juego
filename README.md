@@ -11,6 +11,8 @@ Prototipo en Godot 4.7.2 y GDScript. La jornada consiste en dos minijuegos que s
 5. Al acabar, **Sirve y cobra**. El resultado de ambos minijuegos determina los platos y el dinero.
 6. Al entregar el plato se abre una pantalla propia del árbol de mejoras. Compra niveles y pulsa **Siguiente jornada** para volver a la cocina.
 
+Las estaciones cambian automáticamente con un fundido breve; no hay barra inferior. La zanahoria utiliza sprites propios y pierde una sección con cada corte acertado.
+
 La prueba dura 21,6 segundos, con cuatro pulsos de entrada y dos mitades de 16 pulsos, de 9,6 segundos cada una. Cada mitad tiene ocho notas. Cada nota puntúa una vez. Mantener una tecla cuenta como una pulsación. Pulsar junto al círculo, dentro de la comida y de la ventana rítmica, falla esa nota. Pulsar fuera de tiempo no la consume.
 
 «Perfecto» da dos puntos y «Bien» da uno. La menor puntuación de las dos estaciones determina la cantidad de platos. Una jornada sin aciertos paga cero monedas. Una jornada perfecta da cuatro platos y, sin mejoras, 40 monedas contando propinas.
@@ -70,7 +72,9 @@ El prototipo alternativo de ingredientes y técnicas se puede abrir ejecutando `
 
 Los minijuegos e indicadores se dibujan sobre la cocina. El árbol utiliza su propia escena opaca, con las ramas conectadas y el resumen del servicio. La fuente Pixelify Sans usa la licencia OFL incluida. El juego funciona localmente con Godot.
 
-Capturas actuales: [Cuchillo levantado](docs/integrado-cuchillo-arriba.png) · [Corte](docs/integrado-corte.png) · [Círculo de sartén](docs/integrado-sarten.png) · [Remover](docs/integrado-remover.png) · [Cocina y engranaje](docs/pausa-arbol-cocina.png) · [Servicio](docs/pausa-arbol-servicio.png) · [Árbol de mejoras](docs/pausa-arbol-mejoras.png) · [Pausa](docs/pausa-arbol-pausa.png)
+Capturas de esta versión: [Zanahoria](docs/pulido-zanahoria.png) · [Cuatro cortes](docs/pulido-cortes.png) · [Sartén](docs/pulido-sarten.png) · [Servicio](docs/pulido-servicio.png).
+
+Capturas de la versión anterior: [Cuchillo levantado](docs/integrado-cuchillo-arriba.png) · [Corte](docs/integrado-corte.png) · [Círculo de sartén](docs/integrado-sarten.png) · [Remover](docs/integrado-remover.png) · [Cocina y engranaje](docs/pausa-arbol-cocina.png) · [Servicio](docs/pausa-arbol-servicio.png) · [Árbol de mejoras](docs/pausa-arbol-mejoras.png) · [Pausa](docs/pausa-arbol-pausa.png)
 
 La pantalla de mejoras oculta completamente la cocina y el comensal. El engranaje de pausa está disponible arriba durante el trabajo y entre jornadas.
 

@@ -1,49 +1,88 @@
 extends SceneTree
 
+const Session := preload("res://scripts/game_session.gd")
+const StationTransition := preload("res://scripts/station_transition.gd")
+
 var failures: int = 0
 
+
 func _initialize() -> void:
-	call_deferred("run")
+	run.call_deferred()
+
 
 func check(condition: bool, message: String) -> void:
 	if not condition:
 		failures += 1
 		push_error(message)
 
+
 func run() -> void:
 	root.size = Vector2i(1024, 512)
 	var kitchen: Control = load("res://scenes/kitchen.tscn").instantiate()
+	var session: Session = kitchen.get_node("GameSession")
+	var transition: StationTransition = kitchen.get_node("StationTransition")
+	session.save_path = "user://stations_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	root.add_child(kitchen)
 	await process_frame
-	check(kitchen.current_station == 0, "Must start on Tabla")
-	check(kitchen.panel_texture.get_width() == 1024, "Artwork must be loaded")
-	# Exercise actual GUI hit-testing and pressed/released input, not signal emission.
-	for index: int in [1, 2, 0, 2, 1, 0]:
-		var button: Button = kitchen.navigation.get_child(index)
-		var click_position: Vector2 = button.get_global_rect().get_center()
-		var motion := InputEventMouseMotion.new()
-		motion.position = click_position
-		root.push_input(motion)
-		for pressed: bool in [true, false]:
+	check(kitchen.current_station == Session.Station.BOARD and not transition.visible,
+		"La primera vista debe abrir en Tabla sin fundido")
+	check(kitchen.panel_texture.get_width() == 1024, "Debe cargarse la ilustración")
+	check(not kitchen.has_node("Navigation") and not kitchen.has_node("NavigationArt"),
+		"La cocina no debe tener botones ni capa de navegación")
+
+	# Exercise the old tab positions through the viewport.
+	for point: Vector2 in [Vector2(301, 483), Vector2(510, 483), Vector2(719, 483)]:
+		for down: bool in [true, false]:
 			var click := InputEventMouseButton.new()
 			click.button_index = MOUSE_BUTTON_LEFT
-			click.pressed = pressed
-			click.position = click_position
+			click.pressed = down
+			click.position = point
 			root.push_input(click)
 			await process_frame
-		check(kitchen.current_station == index, "Click did not select station %d" % index)
-		check(kitchen.panel_texture.region.position.y == index * 512, "Wrong image region")
-		for other: int in range(3):
-			check(kitchen.navigation.get_child(other).button_pressed == (other == index), "Incorrect selected tab")
-	# An unrelated click must leave the current image unchanged.
-	var outside := InputEventMouseButton.new()
-	outside.position = Vector2(50, 50)
-	outside.button_index = MOUSE_BUTTON_LEFT
-	outside.pressed = true
-	root.push_input(outside)
-	await process_frame
-	check(kitchen.current_station == 0, "Background click switched station")
-	print("Navigation smoke: 6 GUI clicks, all 3 screens, background click; failures: ", failures)
-	kitchen.queue_free()
-	await process_frame
+	check(kitchen.current_station == Session.Station.BOARD, "La banda inferior no debe cambiar la vista")
+
+	check(session.start_shift(), "Debe poder empezar la jornada")
+	kitchen.set_process(false)
+	session.advance_to(Session.PAN_BEAT * Session.BEAT_SECONDS)
+	check(kitchen.current_station == Session.Station.PAN and kitchen.panel_texture.region.position.y == 512,
+		"Sartén debe estar visible desde el primer instante de su fase")
+	check(transition.visible and transition.color.a > 0.0, "Sartén debe tener un fundido breve")
+	check(transition.mouse_filter == Control.MOUSE_FILTER_IGNORE, "El fundido no debe interceptar clics")
+	var pan_fade: Tween = transition._fade
+	kitchen.show_station(Session.Station.PAN)
+	check(transition._fade == pan_fade, "Mostrar la misma vista no debe reiniciar el fundido")
+	paused = true
+	var held: float = transition.color.a
+	await create_timer(StationTransition.DURATION + 0.05).timeout
+	check(is_equal_approx(transition.color.a, held), "El fundido debe congelarse durante la pausa")
+	paused = false
+
+	var first_pan: int = Session.NOTES_PER_HALF
+	session.advance_to(session.note_time(first_pan))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Session.pan_target(first_pan)
+	root.push_input(click)
+	click = click.duplicate()
+	click.pressed = false
+	root.push_input(click)
+	check(session.pan_points == 2, "La primera diana debe aceptar un clic al pulso durante el fundido")
+
+	session.advance_to(Session.END_BEAT * Session.BEAT_SECONDS)
+	check(kitchen.current_station == Session.Station.CUSTOMER and kitchen.panel_texture.region.position.y == 1024,
+		"El final de la música debe mostrar Cliente")
+	check(not pan_fade.is_valid() and transition.visible, "Cambiar de vista debe cancelar el fundido anterior")
+	await create_timer(StationTransition.DURATION + 0.05).timeout
+	check(not transition.visible and is_zero_approx(transition.color.a), "El fundido debe limpiar su capa al terminar")
+	check(session.settle_shift() and session.start_shift(), "Debe poder empezar otro turno después del cobro")
+	check(kitchen.current_station == Session.Station.BOARD and transition.visible,
+		"La jornada siguiente debe volver a Tabla con fundido")
+
+	var path: String = session.save_path
+	kitchen.free()
+	for suffix: String in ["", ".bak", ".tmp", ".bak.tmp"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
+	print("Station smoke: estaciones automáticas, fundido, pausa y primer clic en Sartén; fallos: ", failures)
 	quit(1 if failures else 0)

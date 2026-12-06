@@ -5,3 +5,6 @@
 `knife_arm.png` y `spoon_arm.png` son capas RGBA de 1254 × 1254 generadas para este prototipo a partir de la referencia visual de la cocina. Conservan sus márgenes transparentes. Los puntos de contacto, escala y colocación están en `scenes/kitchen.tscn`; `scripts/cooking_interaction.gd` las anima con el reloj de la jornada y dibuja ingredientes, rodajas y objetivos.
 
 La interpolación de texturas es nearest. La animación queda congelada con la pausa y se reinicia al empezar una jornada. Los círculos se dibujan sobre la cuchara para conservar su legibilidad.
+
+
+La versión 0.3.0 elimina las tres tiras inferiores del atlas y reconstruye encimera, frontal del fogón y mangas. `carrot.png` y `carrot_slice.png` son sprites por referencia. Sus regiones visibles se definen en la escena; el dibujo recorta el cuerpo desde la punta y lo alimenta hacia el filo sin aplastar la textura. El shader `sprite_cutout.gdshader` endurece el alfa de las texturas al renderizar, manteniendo el fundido de colores de las primitivas. Los PNG originales se conservan sin postprocesado.

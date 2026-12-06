@@ -165,7 +165,7 @@ func check_pending_and_settled() -> void:
 
 func check_result_screen() -> void:
 	check(upgrades.is_visible_in_tree() and not action.is_visible_in_tree(), "El árbol debe ocupar su propia pantalla")
-	for view: String in ["Artwork", "Ambience", "CookingInteraction", "NavigationArt", "Navigation", "GameplayUI"]:
+	for view: String in ["Artwork", "Ambience", "CookingInteraction", "StationTransition", "GameplayUI"]:
 		check(not kitchen.get_node(view).is_visible_in_tree(), "El árbol debe ocultar %s" % view)
 
 

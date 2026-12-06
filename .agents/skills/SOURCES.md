@@ -26,3 +26,11 @@ Licencia: MIT, incluida en `pixel-art-studio/LICENSE`. Se incluyen SKILL.md, ref
 Se añade `shader-basics` de la misma revisión de GodotPrompter indicada arriba.
 
 Se añade `audio-system` de la misma revisión de GodotPrompter indicada arriba para efectos de acciones del juego.
+
+
+## Sprites y transiciones
+
+`animation-system` y `tween-animation`: GodotPrompter, misma revisión MIT citada arriba.
+
+`ai-pixel-art-image-generation`: https://github.com/ianlintner/ai-pixel-art-image-generation
+Commit: 19dbb4d5b655f8c4c0c8f979dd89baeb10237b0a. Licencia MIT incluida. Instalación local con SKILL.md, referencias y scripts originales; no se ejecutan instaladores ni se configuran servicios externos. En este entorno la creación/edición usa la herramienta de imágenes integrada. Se aplican las pautas de referencia, silueta, paleta y continuidad; el postprocesado Python del proveedor no se ejecuta.
