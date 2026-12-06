@@ -3,8 +3,8 @@ extends SceneTree
 const Session := preload("res://scripts/game_session.gd")
 const Cooking := preload("res://scripts/cooking_interaction.gd")
 const LOGICAL_SIZE := Vector2i(1024, 512)
-const RASTER_SIZE := Vector2i(256, 128)
-const PIXEL_SIZE: int = 4
+const RASTER_SIZE := Vector2i(512, 256)
+const PIXEL_SIZE: int = 2
 
 var failures: int = 0
 
@@ -24,7 +24,7 @@ func run() -> void:
 	root.add_child(kitchen)
 	await process_frame
 	check(world.get_texture().get_size() == Vector2(RASTER_SIZE) and cooking.size == Vector2(LOGICAL_SIZE),
-		"La cámara debe renderizar la cocina a 256 × 128 conservando la composición de 1024 × 512")
+		"La cámara debe renderizar la cocina a 512 × 256 conservando la composición de 1024 × 512")
 
 	session.start_shift()
 	kitchen.set_process(false)
@@ -106,7 +106,7 @@ func capture(kitchen: Control, name: String) -> void:
 	var image: Image = root.get_texture().get_image()
 	var world: SubViewport = kitchen.get_node("WorldPresenter/World")
 	check(matches_pixel_grid(image, world.get_texture().get_image()),
-		"La captura de %s debe componer cada píxel del mundo en una celda de 4 × 4" % name)
+		"La captura de %s debe componer cada píxel del mundo en una celda de 2 × 2" % name)
 	check(image.save_png("/tmp/juego_%s.png" % name) == OK, "No se pudo guardar la captura de " + name)
 	launcher.show()
 

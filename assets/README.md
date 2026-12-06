@@ -17,3 +17,6 @@ En 0.5.0 se retiran por completo las placas de encabezado y cajas de monedas del
 
 
 En 0.6.0 todas las capas del mundo se rasterizan en un SubViewport de 256 × 128 y se presentan ×4 con nearest. Se conservan los maestros PNG y sus pivotes; la cuadrícula se aplica después de componer los sprites y sus transformaciones, de modo que no cambie según el objeto. Nearest se fija también en el canvas del viewport y sus capas para evitar interpolación al reducir.
+
+
+La revisión 0.6.1 aumenta el raster a 512 × 256 y ampliación ×2 para recuperar detalle; conserva los PNG maestros y nearest en ambos pasos. No utilizar el anterior raster de 256 × 128.

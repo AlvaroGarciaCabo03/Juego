@@ -156,3 +156,8 @@ La jornada oculta panel lateral, pista de notas, puntos, pulsos, rótulos y caja
 ### Una cuadrícula y una canción
 
 Fondo, utensilios, ingredientes, ambiente y señales se renderizan juntos a 256 × 128 y se amplían ×4 sin suavizado en el encuadre base. El píxel del mundo es común en todas las poses. La banda sonora original «La cocina despierta» tiene 32 compases y 128 pulsos a 100 BPM (76,8 s) y se repite durante toda la sesión. No termina con la jornada ni se reinicia al volver a cocinar; cada turno toma su ancla en el siguiente pulso musical. El reloj compensa latencia, mantiene continuidad al repetir el bucle y se congela con la pausa.
+
+
+### Corrección de nitidez
+
+Se aumenta el raster del mundo a 512 × 256 y ampliación ×2: cuatro veces más píxeles que la iteración anterior. Se conserva la cuadrícula común, con celdas de 2 × 2 y nearest explícito. La resolución anterior se descarta porque ocultaba demasiado detalle de la cocina.

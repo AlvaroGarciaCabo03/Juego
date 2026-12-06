@@ -2,9 +2,9 @@
 
 ## Imagen e interacción
 
-Una celda del mundo mide 4 × 4 píxeles en el encuadre base de 1024 × 512. La zanahoria cambia de tamaño y el cuchillo se mueve durante la jornada. Sus transformaciones se calculan antes de rasterizar el mundo completo para que los dos conserven la misma unidad de detalle en cada pose.
+Una celda del mundo mide 2 × 2 píxeles en el encuadre base de 1024 × 512. La zanahoria cambia de tamaño y el cuchillo se mueve durante la jornada. Sus transformaciones se calculan antes de rasterizar el mundo completo para que los dos conserven la misma unidad de detalle en cada pose.
 
-Sol de imagen reúne Artwork, Ambience y CookingInteraction en un SubViewport de 256 × 128 con tamaño lógico 1024 × 512 mediante size_2d_override y size_2d_override_stretch. La textura ocupa el encuadre base y usa muestreo nearest. Se conservan las coordenadas de la tabla y la sartén, los pivotes, las regiones del atlas y los centros y radios del juicio. Fondo, zanahoria, cuchillo, cuchara, comida, vapor y anillos se componen dentro del viewport. GameplayUI, UpgradeScreen y PauseMenu se componen después, con la tipografía del proyecto. StationTransition conserva su orden de superposición y su reloj de 400 ms.
+Sol de imagen reúne Artwork, Ambience y CookingInteraction en un SubViewport de 512 × 256 con tamaño lógico 1024 × 512 mediante size_2d_override y size_2d_override_stretch. La textura ocupa el encuadre base y usa muestreo nearest. Se conservan las coordenadas de la tabla y la sartén, los pivotes, las regiones del atlas y los centros y radios del juicio. Fondo, zanahoria, cuchillo, cuchara, comida, vapor y anillos se componen dentro del viewport. GameplayUI, UpgradeScreen y PauseMenu se componen después, con la tipografía del proyecto. StationTransition conserva su orden de superposición y su reloj de 400 ms.
 
 Si la textura se presenta con un TextureRect, el presentador recibe los eventos bajo el HUD. Convierte la posición local al rectángulo lógico de 1024 × 512 usando el tamaño efectivo de presentación. El clic y el hover comparten esa posición y el hit-test existente de CookingInteraction. Al salir el cursor se limpia el hover. Los controles de pausa y mejoras conservan prioridad. Un SubViewportContainer también puede reenviar entrada si en la configuración elegida se comprueban las posiciones recibidas y el tamaño físico efectivo del viewport.
 
@@ -22,6 +22,6 @@ Sol de imagen es propietario de kitchen.tscn y de las rutas a sus nodos en kitch
 
 ## Verificación
 
-- Capturar preparación y sartén a 1024 × 512 durante reposo, contacto, barrido y aparición de diana. Comprobar que los 16 valores RGBA de cada bloque alineado de 4 × 4 son idénticos en la imagen de mundo. En la captura compuesta, excluir solo las regiones ocupadas por la UI de resolución completa. Revisar a tamaño real legibilidad de filos, ingrediente y señal. Pillow sirve para lectura y comparación de capturas.
+- Capturar preparación y sartén a 1024 × 512 durante reposo, contacto, barrido y aparición de diana. Comprobar que los 4 valores RGBA de cada bloque alineado de 2 × 2 son idénticos en la imagen de mundo. En la captura compuesta, excluir solo las regiones ocupadas por la UI de resolución completa. Revisar a tamaño real legibilidad de filos, ingrediente y señal. Pillow sirve para lectura y comparación de capturas.
 - Verificar longitud del bucle en muestras, pulso, costura y audibilidad al iniciar el juego. Mantener el servicio y las mejoras abiertos y comprobar que la posición avanza. Comenzar otra jornada entre pulsos y comprobar que el primer beat local coincide con el siguiente beat musical.
 - Atravesar una vuelta del recurso con la jornada activa. Verificar continuidad del tiempo local y del juicio. Pausar entre pulsos, reanudar, silenciar y restaurar volumen. Comprobar que se conserva la fase. Ejecutar también las pruebas headless de puntuación y pausa.

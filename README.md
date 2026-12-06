@@ -77,7 +77,7 @@ El prototipo alternativo de ingredientes y técnicas se puede abrir ejecutando `
 
 Los minijuegos e indicadores se dibujan sobre la cocina. El árbol utiliza su propia escena opaca, con las ramas conectadas y el resumen del servicio. La fuente Pixelify Sans usa la licencia OFL incluida. El juego funciona localmente con Godot.
 
-Cuadrícula actual: [Cuchillo](docs/pixel-cuchillo.png) · [Corte](docs/pixel-corte.png) · [Sartén](docs/pixel-sarten.png) · [Remover](docs/pixel-remover.png). [Banda sonora original](assets/audio/la_cocina_despierta.ogg).
+Cuadrícula actual: [Cuchillo](docs/nitido-cuchillo.png) · [Corte](docs/nitido-corte.png) · [Sartén](docs/nitido-sarten.png) · [Remover](docs/nitido-remover.png). [Banda sonora original](assets/audio/la_cocina_despierta.ogg).
 
 Capturas de la versión anterior: [Guía sobre la zanahoria](docs/inmersivo-zanahoria.png) · [Transición](docs/inmersivo-transicion.png) · [Servicio](docs/inmersivo-servicio.png).
 
@@ -100,4 +100,4 @@ Para publicar una versión nueva, cambiar `application/config/version` en `proje
 Toda la interfaz usa **Pixelify Sans** desde `assets/themes/game_theme.tres`, incluidas las placas superiores, los números, los juicios y los menús. El atlas no contiene rotulación dibujada. La prueba de tipografía comprueba que los controles comparten la fuente y que sus textos tienen glifos españoles.
 
 
-La cocina y todos los sprites comparten una cuadrícula de 256 × 128 ampliada ×4 con nearest. Los menús y la tipografía se componen por separado para conservar legibilidad. Las coordenadas de las dianas y del ingrediente siguen siendo lógicas y se mantienen al ampliar la ventana.
+La cocina y todos los sprites comparten una cuadrícula de 512 × 256 ampliada ×2 con nearest. Los menús y la tipografía se componen por separado para conservar legibilidad. Las coordenadas de las dianas y del ingrediente siguen siendo lógicas y se mantienen al ampliar la ventana.

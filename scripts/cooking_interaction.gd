@@ -6,7 +6,7 @@ signal stir_requested(point: Vector2)
 
 const Session := preload("res://scripts/game_session.gd")
 const NUMBER_FONT: Font = preload("res://assets/fonts/PixelifySans.ttf")
-const PIXEL_SIZE: float = 4.0
+const PIXEL_SIZE: float = 2.0
 const GOLD := Color("ffc569")
 const CREAM := Color("fff1c8")
 const DARK := Color("301e17")
@@ -387,7 +387,7 @@ func _draw_judgement(center: Vector2, progress: float) -> void:
 		_:
 			return
 	var opacity: float = 1.0 - smoothstep(0.53, 1.0, progress)
-	_draw_centered_text(center, text, 36, Color(_judgement_color(progress), opacity), 6)
+	_draw_centered_text(center, text, 30, Color(_judgement_color(progress), opacity), 4)
 
 
 func _judgement_color(progress: float) -> Color:

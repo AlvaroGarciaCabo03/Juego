@@ -61,6 +61,9 @@ Mientras la sesión está en COUNT_IN, KNIFE o PAN, ocultar título, caja, instr
 
 ## Cuadrícula del mundo y música continua
 
-El mundo activo se rasteriza en `WorldPresenter/World`, SubViewport de 256 × 128 con encuadre lógico 1024 × 512. Todos los elementos del mundo comparten píxel de 4 × 4 al presentarse, con nearest explícito tanto al reducir como al ampliar. No modificar la escala de cada sprite para simular una cuadrícula independiente. Las interfaces y menús se componen después para mantener la fuente legible. Conservar puntero y hover en coordenadas lógicas, pausa y prioridad de los menús.
+El mundo activo se rasteriza en `WorldPresenter/World`, SubViewport de 512 × 256 con encuadre lógico 1024 × 512. Todos los elementos del mundo comparten píxel de 2 × 2 al presentarse, con nearest explícito tanto al reducir como al ampliar. No modificar la escala de cada sprite para simular una cuadrícula independiente. Las interfaces y menús se componen después para mantener la fuente legible. Conservar puntero y hover en coordenadas lógicas, pausa y prioridad de los menús.
 
 La música original de 100 BPM se reproduce mediante un solo transporte y continúa en servicio, mejoras y jornadas siguientes. `start_rhythm` alinea el turno con el próximo pulso sin reiniciar la pista; `stop_rhythm` desacopla el reloj de juego sin parar el reproductor. Pausar sí congela música y juego; silenciar no cambia la sincronía. El generador y la autoría están documentados en `assets/audio/README.md`. Ver `docs/PIXEL_MUSIC_DESIGN.md`.
+
+
+La reducción anterior a 256 × 128 fue rechazada por pérdida de nitidez. No volver a ese raster: conservar como mínimo 512 × 256 y revisar capturas a 1024 × 512 antes de entregar cambios de resolución.
