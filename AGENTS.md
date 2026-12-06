@@ -45,3 +45,10 @@ Esta es una preferencia de coordinación para el proyecto, no una garantía de q
 El creador pide empezar desde cero cada vez que se entregue una versión nueva del prototipo. Antes de publicar una entrega jugable, incrementar obligatoriamente `application/config/version` en `project.godot` a un identificador nuevo y estable. No reutilizar el identificador de una entrega anterior. Incluir el cambio en el mismo commit que la entrega y verificar el reinicio.
 
 El autoload `ProgressVersion` compara esta versión al arrancar con el marcador local. Una versión diferente reinicia monedas, jornadas, mejoras y servicio pendiente; abrir de nuevo la misma versión conserva el progreso. Los ajustes de volumen, pantalla y accesibilidad se conservan. No borrar carpetas de usuario ni archivos ajenos: solo se limpian los archivos de progreso conocidos y sus copias/temporales. El marcador de versión de datos es independiente de `SAVE_VERSION`, que describe el esquema JSON.
+
+
+## Tipografía y calidad visual
+
+Todo texto se compone en Godot con `assets/fonts/PixelifySans.ttf`, a través de `assets/themes/game_theme.tres`. Incluye títulos de estación, monedas, dianas, juicios, ayudas, pausa, ajustes y mejoras. Prohibido incrustar letras o números en fondos o sprites; las placas del atlas quedan vacías. Los temas locales pueden ajustar colores y tamaños, pero comparten el mismo recurso FontFile; no introducir otra familia ni depender del fallback del sistema.
+
+Los sprites se revisan sobre la cocina a tamaño real y en poses de reposo/contacto/barrido, con pivotes del filo y del cuenco correctos. Los antebrazos deben continuar fuera del encuadre sin extremos recortados visibles. La diana activa comparte centro y radio con la detección; el anticipo es decorativo y no acepta clics. Consultar `docs/VISUAL_REDESIGN.md`.

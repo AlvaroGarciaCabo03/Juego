@@ -89,18 +89,24 @@ func check_pan_targets() -> void:
 		used.append(target)
 		var at: float = session.note_time(index)
 		session.advance_to(at)
-		await click(target + Vector2(Session.PAN_TARGET_RADIUS - 1.0, 0))
+		var before: Vector2 = cooking.spoon_bowl_position()
+		if index + 1 < Session.TOTAL_NOTES:
+			await click(Session.pan_target(index + 1))
+			check(session.next_note == index, "El destino tenue debe ignorar el clic incluso al pulso")
+		await click(target + Vector2(Session.PAN_TARGET_RADIUS, 0))
 		check(session.next_note == index + 1 and session.last_judgement == Session.Judgement.PERFECT,
 			"El borde visible debe pertenecer al mismo círculo que recibe el clic")
+		check(cooking.spoon_bowl_position().is_equal_approx(before),
+			"El movimiento debe comenzar en la posición actual de la cuchara")
 		session.advance_to(at + Cooking.STIR_REACH_SECONDS)
 		check(cooking.spoon_bowl_position().distance_to(target) < 0.01,
 			"La cuchara debe alcanzar el punto en que se pulsa")
 		session.advance_to(at + Cooking.STIR_SWEEP_SECONDS)
 		check(cooking.spoon_bowl_position().distance_to(target) > 5.0,
 			"La cuchara debe barrer un arco después de tocar la comida")
-		session.advance_to(at + Cooking.STIR_RETURN_SECONDS)
-		check(cooking.spoon_bowl_position().distance_to(cooking.spoon_rest) < 0.01,
-			"La cuchara debe volver a su pose de espera")
+		session.advance_to(at + Cooking.STIR_SETTLE_SECONDS)
+		check(cooking.spoon_bowl_position().distance_to(cooking.spoon_rest) > 5.0,
+			"La cuchara debe seguir en la sartén al acabar el arco")
 
 	check(session.pan_points == Session.MAX_POINTS, "Ocho aciertos deben dar los dieciséis puntos disponibles")
 	session.advance_to(Session.END_BEAT * Session.BEAT_SECONDS)

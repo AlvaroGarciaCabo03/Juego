@@ -8,3 +8,6 @@ La interpolación de texturas es nearest. La animación queda congelada con la p
 
 
 La versión 0.3.0 elimina las tres tiras inferiores del atlas y reconstruye encimera, frontal del fogón y mangas. `carrot.png` y `carrot_slice.png` son sprites por referencia. Sus regiones visibles se definen en la escena; el dibujo recorta el cuerpo desde la punta y lo alimenta hacia el filo sin aplastar la textura. El shader `sprite_cutout.gdshader` endurece el alfa de las texturas al renderizar, manteniendo el fundido de colores de las primitivas. Los PNG originales se conservan sin postprocesado.
+
+
+En 0.4.0 se refinan los cuatro sprites por referencia con menos detalle fino y contornos más simples. Se calibra el filo sobre su borde real y la escala de cuchara para que el antebrazo continúe fuera de pantalla en las ocho posiciones. El atlas ya no contiene palabras ni cifras: se conservan placas, hojas decorativas y el icono de moneda. Toda rotulación procede del tema compartido de Pixelify Sans; no restaurar palabras pintadas en el arte.

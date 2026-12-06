@@ -1,5 +1,8 @@
 extends CanvasLayer
 ## Always processes so Escape, buttons and settings still work while the kitchen pauses.
+
+const GAME_THEME := preload("res://assets/themes/game_theme.tres")
+
 var overlay: ColorRect
 var pages: Dictionary = {}
 var page: String = "pause"
@@ -76,10 +79,7 @@ func _box(fill: Color, border: Color, width: int = 2) -> StyleBoxFlat:
 	return box
 
 func _build_ui() -> void:
-	var ui_theme := Theme.new()
-	var pixel_font: FontFile = load("res://assets/fonts/PixelifySans.ttf") as FontFile
-	pixel_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-	ui_theme.default_font = pixel_font
+	var ui_theme := GAME_THEME.duplicate() as Theme
 	ui_theme.default_font_size = 20
 	ui_theme.set_color("font_color", "Label", Color("f6dfb1"))
 	ui_theme.set_color("font_color", "Button", Color("f6dfb1"))

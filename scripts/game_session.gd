@@ -19,7 +19,8 @@ const KNIFE_NOTES: Array[int] = [1, 2, 4, 6, 8, 9, 12, 14]
 const PAN_NOTES: Array[int] = [1, 3, 5, 7, 9, 11, 13, 15]
 const PAN_CENTER := Vector2(512, 322)
 const PAN_FOOD_RADII := Vector2(125, 53)
-const PAN_TARGET_RADIUS: float = 21.0
+const PAN_TARGET_RADIUS: float = 27.0
+const PAN_PREVIEW_RADIUS: float = 10.0
 const PAN_TARGETS: Array[Vector2] = [
 	Vector2(449, 295), Vector2(512, 284), Vector2(575, 295), Vector2(600, 322),
 	Vector2(575, 349), Vector2(512, 358), Vector2(449, 349), Vector2(424, 322),
@@ -121,6 +122,8 @@ func hit_pan(point: Vector2) -> Judgement:
 	if phase != Phase.PAN or next_note < NOTES_PER_HALF or next_note >= TOTAL_NOTES:
 		return Judgement.NONE
 	var on_target: bool = is_pan_target_hit(next_note, point)
+	if not on_target and is_pan_preview_hit(next_note, point):
+		return Judgement.NONE
 	if not on_target and not is_over_pan(point):
 		return Judgement.NONE
 	return _judge_input(on_target)
@@ -156,6 +159,12 @@ static func pan_target(index: int) -> Vector2:
 
 static func is_pan_target_hit(index: int, point: Vector2) -> bool:
 	return point.distance_squared_to(pan_target(index)) <= PAN_TARGET_RADIUS * PAN_TARGET_RADIUS
+
+
+static func is_pan_preview_hit(index: int, point: Vector2) -> bool:
+	return index + 1 < TOTAL_NOTES and (
+		point.distance_squared_to(pan_target(index + 1)) <= PAN_PREVIEW_RADIUS * PAN_PREVIEW_RADIUS
+	)
 
 
 static func is_over_pan(point: Vector2) -> bool:

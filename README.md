@@ -7,7 +7,7 @@ Prototipo en Godot 4.7.2 y GDScript. La jornada consiste en dos minijuegos que s
 1. Importa `project.godot` en Godot y pulsa **F5** para abrir `scenes/kitchen.tscn`.
 2. Inicia una jornada y escucha los cuatro pulsos de entrada.
 3. **Cuchillo:** haz clic en la tabla (o pulsa **Espacio**) al ritmo de la guía junto al ingrediente. La mano baja el cuchillo y los aciertos separan rodajas.
-4. **Sartén:** pulsa los círculos numerados sobre la comida cuando el aro exterior alcance el borde. La cuchara recorre la sartén al remover.
+4. **Sartén:** pulsa el círculo numerado cuando se cierre su aro. El punto pequeño anticipa el siguiente destino. La cuchara arrastra comida y el juicio aparece junto al golpe.
 5. Al acabar, **Sirve y cobra**. El resultado de ambos minijuegos determina los platos y el dinero.
 6. Al entregar el plato se abre una pantalla propia del árbol de mejoras. Compra niveles y pulsa **Siguiente jornada** para volver a la cocina.
 
@@ -56,6 +56,8 @@ Ejecuta las pruebas con una carpeta de datos separada de tu partida.
 export XDG_DATA_HOME=/tmp/juego-test-data
 godot --headless --path . --script res://tests/gameplay_smoke.gd
 godot --headless --path . --script res://tests/integrated_smoke.gd
+godot --headless --path . --script res://tests/pan_presentation_smoke.gd
+godot --headless --path . --script res://tests/typography_smoke.gd
 godot --headless --path . --script res://tests/version_reset_smoke.gd
 godot --headless --path . --script res://tests/navigation_smoke.gd
 godot --headless --path . --script res://tests/pause_smoke.gd
@@ -72,7 +74,7 @@ El prototipo alternativo de ingredientes y técnicas se puede abrir ejecutando `
 
 Los minijuegos e indicadores se dibujan sobre la cocina. El árbol utiliza su propia escena opaca, con las ramas conectadas y el resumen del servicio. La fuente Pixelify Sans usa la licencia OFL incluida. El juego funciona localmente con Godot.
 
-Capturas de esta versión: [Zanahoria](docs/pulido-zanahoria.png) · [Cuatro cortes](docs/pulido-cortes.png) · [Sartén](docs/pulido-sarten.png) · [Servicio](docs/pulido-servicio.png).
+Capturas de esta versión: [Tabla](docs/visual-zanahoria.png) · [Cortes](docs/visual-cortes.png) · [Sartén](docs/visual-sarten.png) · [Remover y juicio](docs/visual-remover.png) · [Servicio](docs/visual-servicio.png).
 
 Capturas de la versión anterior: [Cuchillo levantado](docs/integrado-cuchillo-arriba.png) · [Corte](docs/integrado-corte.png) · [Círculo de sartén](docs/integrado-sarten.png) · [Remover](docs/integrado-remover.png) · [Cocina y engranaje](docs/pausa-arbol-cocina.png) · [Servicio](docs/pausa-arbol-servicio.png) · [Árbol de mejoras](docs/pausa-arbol-mejoras.png) · [Pausa](docs/pausa-arbol-pausa.png)
 
@@ -88,3 +90,6 @@ La pantalla independiente se define en `scenes/upgrade_screen.tscn` y `scripts/u
 Por petición del creador, el primer arranque de cada versión nueva empieza desde cero: monedas, jornadas, mejoras y servicios pendientes. Los ajustes personales se conservan. Cerrar y abrir de nuevo **la misma versión** sigue conservando la partida.
 
 Para publicar una versión nueva, cambiar `application/config/version` en `project.godot`. `ProgressVersion` contrasta el identificador con un marcador en `user://` antes de que se cargue la partida. La limpieza solo afecta a los dos archivos de progreso conocidos y sus copias o temporales; no borra carpetas ni otros archivos.
+
+
+Toda la interfaz usa **Pixelify Sans** desde `assets/themes/game_theme.tres`, incluidas las placas superiores, los números, los juicios y los menús. El atlas no contiene rotulación dibujada. La prueba de tipografía comprueba que los controles comparten la fuente y que sus textos tienen glifos españoles.

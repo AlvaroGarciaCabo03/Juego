@@ -9,7 +9,6 @@ const NUMBER_FONT: Font = preload("res://assets/fonts/PixelifySans.ttf")
 const GOLD := Color("ffc569")
 const CREAM := Color("fff1c8")
 const DARK := Color("301e17")
-const TEAL := Color("83e1ce")
 const RED := Color("ff9c88")
 const APPROACH_SECONDS: float = 1.0
 const APPROACH_PADDING: float = 35.0
@@ -20,7 +19,12 @@ const CARROT_ADVANCE_PER_CUT: float = 9.0
 const SLICE_SHADOW := Color(0.21, 0.09, 0.04, 0.29)
 const STIR_REACH_SECONDS: float = 0.075
 const STIR_SWEEP_SECONDS: float = 0.23
-const STIR_RETURN_SECONDS: float = 0.44
+const STIR_SETTLE_SECONDS: float = 0.49
+const STIR_ORBIT := Vector2(88, 38)
+const FEEDBACK_SECONDS: float = 0.30
+const TARGET_FILL := Color("3c2824")
+const INGREDIENT_OFFSETS: Array[Vector2] = [Vector2(-14, 6), Vector2(-4, 13), Vector2(9, 8)]
+const INGREDIENT_COLORS: Array[Color] = [Color("e38e3d"), Color("efbd52"), Color("8ba147")]
 const SLICE_OFFSETS: Array[Vector2] = [
 	Vector2(-24, 31), Vector2(-45, 37), Vector2(-68, 28), Vector2(-90, 43),
 	Vector2(-110, 31), Vector2(-56, 56), Vector2(-82, 61), Vector2(-113, 55),
@@ -54,7 +58,9 @@ var _cut_started: float = -1.0
 var _last_slice: float = -1.0
 var _slices: int = 0
 var _stir_started: float = -1.0
+var _stir_from := Vector2.ZERO
 var _stir_target := Vector2.ZERO
+var _stir_final: bool = false
 
 
 func bind_session(session: Session) -> void:
@@ -77,8 +83,10 @@ func play_cut(judgement: Session.Judgement) -> void:
 
 
 func play_stir(index: int) -> void:
+	_stir_from = spoon_bowl_position()
 	_stir_started = _session.elapsed
 	_stir_target = Session.pan_target(index)
+	_stir_final = index == Session.TOTAL_NOTES - 1
 	queue_redraw()
 
 
@@ -96,17 +104,27 @@ func spoon_bowl_position() -> Vector2:
 		return spoon_rest
 	var age: float = _session.elapsed - _stir_started
 	if age < STIR_REACH_SECONDS:
-		return spoon_rest.lerp(_stir_target, smoothstep(0.0, STIR_REACH_SECONDS, age))
-	var sweep: float = smoothstep(STIR_REACH_SECONDS, STIR_SWEEP_SECONDS, age)
-	var radii: Vector2 = Session.PAN_FOOD_RADII
-	var orbit: Vector2 = (_stir_target - Session.PAN_CENTER) / radii
-	var point: Vector2 = Session.PAN_CENTER + orbit.rotated(0.85 * sweep) * radii
-	return point.lerp(spoon_rest, smoothstep(STIR_SWEEP_SECONDS, STIR_RETURN_SECONDS, age))
+		var reach: float = smoothstep(0.0, STIR_REACH_SECONDS, age)
+		var bend: Vector2 = _stir_from.lerp(_stir_target, 0.5).lerp(Session.PAN_CENTER, 0.24)
+		return _stir_from.bezier_interpolate(bend, bend, _stir_target, reach)
+	var sweep: float = smoothstep(STIR_REACH_SECONDS, STIR_SETTLE_SECONDS, age)
+	var orbit: Vector2 = (_stir_target - Session.PAN_CENTER) / STIR_ORBIT
+	var point: Vector2 = Session.PAN_CENTER + orbit.rotated(0.63 * sweep) * STIR_ORBIT * (1.0 - 0.25 * sweep)
+	if _stir_final:
+		return point.lerp(spoon_rest, smoothstep(STIR_SETTLE_SECONDS, 0.58, age))
+	return point
 
 
 func approach_radius(index: int) -> float:
 	var seconds_left: float = _session.note_time(index) - _session.elapsed
 	return Session.PAN_TARGET_RADIUS + APPROACH_PADDING * clampf(seconds_left / APPROACH_SECONDS, 0.0, 1.0)
+
+
+func pan_feedback_progress() -> float:
+	if _session.phase != Session.Phase.PAN or _session.next_note <= Session.NOTES_PER_HALF:
+		return 1.0
+	var age: float = _session.elapsed - _session.judgement_time
+	return clampf(age / FEEDBACK_SECONDS, 0.0, 1.0)
 
 
 func _on_session_changed() -> void:
@@ -207,41 +225,113 @@ func _draw_pan() -> void:
 	if _session.phase != Session.Phase.PAN:
 		return
 
+	_draw_stirred_ingredients()
+	_draw_pan_feedback()
 	var next: int = _session.next_note
-	if next < Session.TOTAL_NOTES and _session.note_time(next) - _session.elapsed <= APPROACH_SECONDS:
+	if next < Session.TOTAL_NOTES:
+		if next + 1 < Session.TOTAL_NOTES:
+			_draw_pan_preview(next)
 		_draw_target(next)
 
+
+func _draw_stirred_ingredients() -> void:
 	var stir_age: float = _session.elapsed - _stir_started
-	if _stir_started >= 0.0 and stir_age >= STIR_REACH_SECONDS and stir_age < STIR_SWEEP_SECONDS:
-		var progress: float = inverse_lerp(STIR_REACH_SECONDS, STIR_SWEEP_SECONDS, stir_age)
-		_draw_impact(spoon_bowl_position(), progress, TEAL, true)
-	if next > Session.NOTES_PER_HALF and _session.last_judgement == Session.Judgement.MISS:
-		var miss_age: float = _session.elapsed - _session.judgement_time
-		if miss_age < 0.22:
-			var center: Vector2 = Session.pan_target(next - 1)
-			var tint := Color(RED, 1.0 - miss_age / 0.22)
-			draw_arc(center, Session.PAN_TARGET_RADIUS, 0.0, TAU, 40, tint, 3.0, true)
+	if _stir_started < 0.0 or stir_age < STIR_REACH_SECONDS or stir_age >= STIR_SWEEP_SECONDS:
+		return
+	var progress: float = inverse_lerp(STIR_REACH_SECONDS, STIR_SWEEP_SECONDS, stir_age)
+	var opacity: float = 1.0 - smoothstep(0.65, 1.0, progress)
+	var bowl: Vector2 = spoon_bowl_position()
+	for index: int in INGREDIENT_OFFSETS.size():
+		var offset: Vector2 = INGREDIENT_OFFSETS[index].rotated(progress * 0.8)
+		var center: Vector2 = (bowl + offset * (1.0 + progress * 0.45)).round()
+		draw_rect(Rect2(center + Vector2(-3, -1), Vector2(7, 5)), Color(DARK, opacity))
+		draw_rect(Rect2(center + Vector2(-3, -3), Vector2(6, 5)), Color(INGREDIENT_COLORS[index], opacity))
+		draw_rect(Rect2(center + Vector2(-2, -3), Vector2(3, 1)), Color(CREAM, opacity * 0.70))
+
+
+func _draw_pan_preview(index: int) -> void:
+	var center: Vector2 = Session.pan_target(index)
+	var preview: Vector2 = Session.pan_target(index + 1)
+	var start: Vector2 = (center - Session.PAN_CENTER) / STIR_ORBIT
+	var finish: Vector2 = (preview - Session.PAN_CENTER) / STIR_ORBIT
+	var arc: float = start.angle_to(finish)
+	for step: int in range(1, 10):
+		var progress: float = step / 10.0
+		var radial: Vector2 = start.normalized().rotated(arc * progress)
+		var point: Vector2 = Session.PAN_CENTER + radial * lerpf(start.length(), finish.length(), progress) * STIR_ORBIT
+		if point.distance_to(center) <= Session.PAN_TARGET_RADIUS + 5.0 or point.distance_to(preview) <= Session.PAN_PREVIEW_RADIUS + 3.0:
+			continue
+		draw_circle(point.round(), 2.5, Color(DARK, 0.75))
+		draw_circle(point.round(), 1.5, Color(CREAM, 0.60))
+	draw_circle(preview, Session.PAN_PREVIEW_RADIUS, Color(DARK, 0.75))
+	draw_circle(preview, Session.PAN_PREVIEW_RADIUS - 2.0, Color(CREAM, 0.55), false, 2.0)
+	draw_circle(preview, 2.0, Color(CREAM, 0.60))
+
+
+func _draw_pan_feedback() -> void:
+	var progress: float = pan_feedback_progress()
+	if progress >= 1.0:
+		return
+	var center: Vector2 = Session.pan_target(_session.next_note - 1)
+	var opacity: float = 1.0 - smoothstep(0.53, 1.0, progress)
+	var text: String
+	var tint: Color
+	match _session.last_judgement:
+		Session.Judgement.PERFECT:
+			text = "Perfecto"
+			tint = GOLD
+		Session.Judgement.GOOD:
+			text = "Bien"
+			tint = CREAM
+		Session.Judgement.MISS:
+			text = "Fallo"
+			tint = GOLD.lerp(RED, clampf(progress * 3.0, 0.0, 1.0))
+		_:
+			return
+	var ripple_radius: float = Session.PAN_TARGET_RADIUS + 17.0 * progress
+	if _session.last_judgement == Session.Judgement.MISS:
+		ripple_radius = Session.PAN_TARGET_RADIUS - 4.0 * progress
+	elif progress < 0.45:
+		for side: float in [-1.0, 1.0]:
+			var spark: Vector2 = center + Vector2(side * ripple_radius * 0.8, -ripple_radius * 0.8)
+			draw_rect(Rect2(spark.round(), Vector2(4, 4)), Color(tint, 1.0 - progress / 0.45))
+	draw_arc(center, ripple_radius, 0.0, TAU, 48, Color(tint, opacity * 0.85), 3.0)
+	var outward: Vector2 = center - Session.PAN_CENTER
+	var label_offset := Vector2(0, signf(outward.y) * 56.0)
+	if absf(outward.y) < 6.0:
+		label_offset = Vector2(signf(outward.x) * 91.0, 0)
+	elif _session.next_note < Session.TOTAL_NOTES:
+		var next_offset: Vector2 = Session.pan_target(_session.next_note) - center
+		if absf(next_offset.x) > 45.0:
+			label_offset.x = -signf(next_offset.x) * 51.0
+	_draw_centered_text(center + label_offset, text, 25, Color(tint, opacity), 6)
 
 
 func _draw_target(index: int) -> void:
 	var center: Vector2 = Session.pan_target(index)
 	var timing_error: float = absf(_session.note_time(index) - _session.elapsed)
 	var in_window: bool = timing_error <= _session.note_window(index) + Session.TIMING_EPSILON
-	var tint: Color = GOLD if in_window else TEAL
+	var hovered: bool = Session.is_pan_target_hit(index, get_local_mouse_position())
+	var tint: Color = GOLD if in_window else CREAM
 	var radius: float = Session.PAN_TARGET_RADIUS
-	draw_circle(center, radius + 3.0, DARK, true, -1.0, true)
-	draw_circle(center, radius, Color("386759") if in_window else Color("23564f"), true, -1.0, true)
-	draw_arc(center, radius - 1.5, 0.0, TAU, 40, tint, 3.0, true)
 	var ring: float = approach_radius(index)
 	if ring > radius:
-		draw_arc(center, ring, 0.0, TAU, 64, DARK, 6.0, true)
-		draw_arc(center, ring, 0.0, TAU, 64, CREAM, 3.0, true)
-	var label: String = str(index - Session.NOTES_PER_HALF + 1)
-	var font_size: int = 24
+		draw_arc(center, ring, 0.0, TAU, 64, DARK, 6.0)
+		draw_arc(center, ring, 0.0, TAU, 64, tint, 3.0)
+	draw_circle(center, radius + 3.0, DARK)
+	draw_circle(center, radius, tint)
+	draw_circle(center, radius - (5.0 if hovered else 3.0), TARGET_FILL)
+	_draw_centered_text(center, str(index - Session.NOTES_PER_HALF + 1), 27, CREAM)
+
+
+func _draw_centered_text(center: Vector2, label: String, font_size: int, tint: Color, outline: int = 0) -> void:
 	var width: float = NUMBER_FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 	var baseline: float = (NUMBER_FONT.get_ascent(font_size) - NUMBER_FONT.get_descent(font_size)) / 2.0
-	draw_string(NUMBER_FONT, (center + Vector2(-width / 2.0, baseline)).round(), label,
-		HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, CREAM)
+	var baseline_position: Vector2 = (center + Vector2(-width / 2.0, baseline)).round()
+	if outline > 0:
+		draw_string_outline(NUMBER_FONT, baseline_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+			font_size, outline, Color(DARK, tint.a))
+	draw_string(NUMBER_FONT, baseline_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, tint)
 
 
 func _draw_tool(texture: Texture2D, anchor: Vector2, scale_factor: float, point: Vector2) -> void:

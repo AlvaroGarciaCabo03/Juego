@@ -141,3 +141,8 @@ El cuchillo se mantiene levantado y baja al hacer clic en la tabla o pulsar Espa
 ### Transiciones y arte de ingredientes
 
 Se retira la barra inferior de estaciones: la jornada decide automáticamente cuándo mostrar tabla, sartén y servicio. Un fundido cálido de 270 ms suaviza el cambio sin tapar manos, dianas o HUD ni detener la música. La pausa congela también el fundido. La zanahoria y las rodajas usan sprites con volumen, hojas y piel; cada acierto recorta una sección y la rodaja salta y se asienta sobre su sombra.
+
+
+### Identidad visual compartida
+
+Una sola familia, Pixelify Sans, para todos los textos generados en Godot. Los fondos no llevan letras ni cifras. Manos, utensilios, zanahoria y rodajas comparten dirección de luz, contornos y paleta cálida. La sartén mejora su lectura con diana de radio 27, anticipo pequeño no interactivo, trayectoria, juicios locales y trozos de comida que siguen el cuenco.
