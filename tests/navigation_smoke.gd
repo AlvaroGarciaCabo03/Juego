@@ -46,19 +46,29 @@ func run() -> void:
 	session.advance_to(Session.PAN_BEAT * Session.BEAT_SECONDS)
 	check(kitchen.current_station == Session.Station.PAN and kitchen.panel_texture.region.position.y == 512,
 		"Sartén debe estar visible desde el primer instante de su fase")
-	check(transition.visible and transition.color.a > 0.0, "Sartén debe tener un fundido breve")
+	check(transition.visible and transition.color.a >= StationTransition.REDUCED_ALPHA,
+		"Sartén debe comenzar detrás de un velo oscuro")
 	check(transition.mouse_filter == Control.MOUSE_FILTER_IGNORE, "El fundido no debe interceptar clics")
-	var pan_fade: Tween = transition._fade
-	kitchen.show_station(Session.Station.PAN)
-	check(transition._fade == pan_fade, "Mostrar la misma vista no debe reiniciar el fundido")
-	paused = true
+	check(transition.get_index() > kitchen.cooking.get_index(),
+		"El velo debe cubrir los utensilios y las señales locales")
+	var pan_start: float = Session.PAN_BEAT * Session.BEAT_SECONDS
+	session.advance_to(pan_start + 0.17)
 	var held: float = transition.color.a
+	check(held > 0.0 and held < StationTransition.REDUCED_ALPHA,
+		"El reloj musical debe revelar la sartén gradualmente")
+	kitchen.show_station(Session.Station.PAN)
+	check(is_equal_approx(transition.color.a, held), "Mostrar la misma vista no debe reiniciar el fundido")
+	paused = true
+	session.advance_to(pan_start + StationTransition.DURATION)
 	await create_timer(StationTransition.DURATION + 0.05).timeout
 	check(is_equal_approx(transition.color.a, held), "El fundido debe congelarse durante la pausa")
 	paused = false
 
 	var first_pan: int = Session.NOTES_PER_HALF
-	session.advance_to(session.note_time(first_pan))
+	session.upgrade_levels[Session.Upgrade.PAN] = Session.UPGRADE_LEVELS
+	session.advance_to(session.note_time(first_pan) - session.note_window(first_pan))
+	check(not transition.visible and is_zero_approx(transition.color.a),
+		"La sartén debe verse despejada desde la primera ventana de acierto con máximas mejoras")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
@@ -67,17 +77,19 @@ func run() -> void:
 	click = click.duplicate()
 	click.pressed = false
 	root.push_input(click)
-	check(session.pan_points == 2, "La primera diana debe aceptar un clic al pulso durante el fundido")
+	check(session.pan_points == 1, "La primera diana debe aceptar un clic al inicio de su ventana")
 
 	session.advance_to(Session.END_BEAT * Session.BEAT_SECONDS)
 	check(kitchen.current_station == Session.Station.CUSTOMER and kitchen.panel_texture.region.position.y == 1024,
 		"El final de la música debe mostrar Cliente")
-	check(not pan_fade.is_valid() and transition.visible, "Cambiar de vista debe cancelar el fundido anterior")
+	check(transition.visible, "La entrada a Cliente debe tener un fundido propio")
 	await create_timer(StationTransition.DURATION + 0.05).timeout
 	check(not transition.visible and is_zero_approx(transition.color.a), "El fundido debe limpiar su capa al terminar")
 	check(session.settle_shift() and session.start_shift(), "Debe poder empezar otro turno después del cobro")
 	check(kitchen.current_station == Session.Station.BOARD and transition.visible,
 		"La jornada siguiente debe volver a Tabla con fundido")
+	session.advance_to(StationTransition.DURATION)
+	check(not transition.visible, "El velo de la vuelta a Tabla debe seguir el reloj de la nueva jornada")
 
 	var path: String = session.save_path
 	kitchen.free()

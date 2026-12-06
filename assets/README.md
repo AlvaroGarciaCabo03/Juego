@@ -11,3 +11,6 @@ La versión 0.3.0 elimina las tres tiras inferiores del atlas y reconstruye enci
 
 
 En 0.4.0 se refinan los cuatro sprites por referencia con menos detalle fino y contornos más simples. Se calibra el filo sobre su borde real y la escala de cuchara para que el antebrazo continúe fuera de pantalla en las ocho posiciones. El atlas ya no contiene palabras ni cifras: se conservan placas, hojas decorativas y el icono de moneda. Toda rotulación procede del tema compartido de Pixelify Sans; no restaurar palabras pintadas en el arte.
+
+
+En 0.5.0 se retiran por completo las placas de encabezado y cajas de monedas del atlas y se reconstruye el entorno detrás. No se dejan huecos de interfaz vacíos al ocultar el HUD durante la jornada. Los paneles previos y de servicio pertenecen a Godot y pueden ocultarse.

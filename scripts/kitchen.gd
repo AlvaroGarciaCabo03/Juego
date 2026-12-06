@@ -37,6 +37,7 @@ func _ready() -> void:
 	upgrade_screen.start_requested.connect(game_session.start_shift)
 	upgrade_screen.upgrade_requested.connect(_buy_upgrade)
 	game_session.changed.connect(_on_session_changed)
+	game_session.clock_changed.connect(_refresh_transition_clock)
 	set_process(false)
 	_on_session_changed()
 	if game_session.phase == Session.Phase.IDLE:
@@ -74,7 +75,18 @@ func show_station(index: int) -> void:
 	panel_texture.region = Rect2(0, index * panel_height, ART.get_width(), panel_height)
 	gameplay_ui.show_station(index)
 	if animate:
-		station_transition.play(bool(AppSettings.values["ambient_motion"]))
+		var clock_start: float = -1.0
+		match game_session.phase:
+			Session.Phase.COUNT_IN:
+				clock_start = 0.0
+			Session.Phase.PAN:
+				clock_start = Session.PAN_BEAT * Session.BEAT_SECONDS
+		station_transition.play(bool(AppSettings.values["ambient_motion"]), clock_start)
+		_refresh_transition_clock()
+
+
+func _refresh_transition_clock() -> void:
+	station_transition.update_clock(game_session.elapsed)
 
 
 func _on_session_changed() -> void:

@@ -146,3 +146,8 @@ Se retira la barra inferior de estaciones: la jornada decide automáticamente cu
 ### Identidad visual compartida
 
 Una sola familia, Pixelify Sans, para todos los textos generados en Godot. Los fondos no llevan letras ni cifras. Manos, utensilios, zanahoria y rodajas comparten dirección de luz, contornos y paleta cálida. La sartén mejora su lectura con diana de radio 27, anticipo pequeño no interactivo, trayectoria, juicios locales y trozos de comida que siguen el cuenco.
+
+
+### Jugar mirando la comida
+
+La jornada oculta panel lateral, pista de notas, puntos, pulsos, rótulos y caja. Solo permanece el engranaje. Las marcas rectas se juntan en el filo sobre la zanahoria y los juicios aparecen junto al alimento. En Sartén los aros y el juicio siguen sobre la comida. La cuenta de entrada también ocurre junto al ingrediente. La información de instrucciones se muestra antes de empezar y los resultados al servir. El paso de estación oscurece toda la cocina y revela la siguiente vista en 400 ms sin detener la música.

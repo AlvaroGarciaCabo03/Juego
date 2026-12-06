@@ -15,7 +15,7 @@ Para cualquier trabajo con Godot, leer y aplicar las skills descargadas pertinen
 - Arte 2D: `2d-essentials`.
 - Persistencia, cuando se implemente: `save-load`.
 
-Consultar `BASES_DEL_JUEGO.md`. El flujo activo de Godot abre `scenes/kitchen.tscn` y presenta una jornada con dos minijuegos sincronizados a la música, primero Cuchillo y después Sartén. El rendimiento de ambos determina los platos y el cobro. Tras entregar y cobrar, el árbol de mejoras se abre en una pantalla independiente y opaca: no debe aparecer sobre el comensal ni junto al HUD de cocina. El engranaje de pausa permanece arriba tanto en cocina como en mejoras. No hay barra inferior ni navegación manual entre estaciones: se cambia automáticamente con un fundido breve que respeta la pausa y no oculta dianas. La interacción activa (cuchillo animado y círculos de remover sobre la comida) está en `docs/INTEGRATED_RHYTHM_DESIGN.md`; el ciclo musical está en `docs/RHYTHM_DESIGN.md`. La prueba de ingredientes y técnicas se conserva como alternativa en `docs/TECHNIQUE_DESIGN.md`, junto con el antecedente HTML.
+Consultar `BASES_DEL_JUEGO.md`. El flujo activo de Godot abre `scenes/kitchen.tscn` y presenta una jornada con dos minijuegos sincronizados a la música, primero Cuchillo y después Sartén. El rendimiento de ambos determina los platos y el cobro. Tras entregar y cobrar, el árbol de mejoras se abre en una pantalla independiente y opaca: no debe aparecer sobre el comensal ni junto al HUD de cocina. El engranaje de pausa permanece arriba tanto en cocina como en mejoras. No hay barra inferior ni navegación manual entre estaciones: se cambia automáticamente con un fundido visible de 400 ms que respeta la pausa y despeja la cocina antes de la ventana de la primera diana. La interacción activa (cuchillo animado y círculos de remover sobre la comida) está en `docs/INTEGRATED_RHYTHM_DESIGN.md`; el ciclo musical está en `docs/RHYTHM_DESIGN.md`. La prueba de ingredientes y técnicas se conserva como alternativa en `docs/TECHNIQUE_DESIGN.md`, junto con el antecedente HTML.
 
 ## Coordinación automática de modelos
 
@@ -49,6 +49,11 @@ El autoload `ProgressVersion` compara esta versión al arrancar con el marcador 
 
 ## Tipografía y calidad visual
 
-Todo texto se compone en Godot con `assets/fonts/PixelifySans.ttf`, a través de `assets/themes/game_theme.tres`. Incluye títulos de estación, monedas, dianas, juicios, ayudas, pausa, ajustes y mejoras. Prohibido incrustar letras o números en fondos o sprites; las placas del atlas quedan vacías. Los temas locales pueden ajustar colores y tamaños, pero comparten el mismo recurso FontFile; no introducir otra familia ni depender del fallback del sistema.
+Todo texto se compone en Godot con `assets/fonts/PixelifySans.ttf`, a través de `assets/themes/game_theme.tres`. Incluye títulos de estación, monedas, dianas, juicios, ayudas, pausa, ajustes y mejoras. Prohibido incrustar letras o números en fondos o sprites; los fondos carecen de placas de interfaz. Los temas locales pueden ajustar colores y tamaños, pero comparten el mismo recurso FontFile; no introducir otra familia ni depender del fallback del sistema.
 
 Los sprites se revisan sobre la cocina a tamaño real y en poses de reposo/contacto/barrido, con pivotes del filo y del cuenco correctos. Los antebrazos deben continuar fuera del encuadre sin extremos recortados visibles. La diana activa comparte centro y radio con la detección; el anticipo es decorativo y no acepta clics. Consultar `docs/VISUAL_REDESIGN.md`.
+
+
+## Jornada sin paneles
+
+Mientras la sesión está en COUNT_IN, KNIFE o PAN, ocultar título, caja, instrucciones, contadores y cualquier pista lateral. El engranaje es el único control fijo. La cuenta y la guía de corte se dibujan junto a la zanahoria; las señales de remover van sobre la sartén. Las instrucciones pertenecen al inicio y el resumen al servicio/mejoras. Los clics de cuchillo se reciben en el ingrediente, no en toda la tabla; Espacio sigue siendo alternativa. El fondo no incluye placas de interfaz. Ver `docs/IMMERSIVE_DESIGN.md`.

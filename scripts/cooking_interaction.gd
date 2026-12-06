@@ -12,6 +12,10 @@ const DARK := Color("301e17")
 const RED := Color("ff9c88")
 const APPROACH_SECONDS: float = 1.0
 const APPROACH_PADDING: float = 35.0
+const KNIFE_APPROACH_SECONDS: float = 0.90
+const KNIFE_GUIDE_SPREAD: float = 68.0
+const CARROT_HIT_MARGIN: float = 12.0
+const BOARD_LABEL_OFFSET := Vector2(-72, -79)
 const KNIFE_LIFT := Vector2(8, -49)
 const KNIFE_CONTACT_SECONDS: float = 0.045
 const SLICE_SETTLE_SECONDS: float = 0.25
@@ -29,11 +33,6 @@ const SLICE_OFFSETS: Array[Vector2] = [
 	Vector2(-24, 31), Vector2(-45, 37), Vector2(-68, 28), Vector2(-90, 43),
 	Vector2(-110, 31), Vector2(-56, 56), Vector2(-82, 61), Vector2(-113, 55),
 ]
-
-static var _board_surface := PackedVector2Array([
-	Vector2(275, 259), Vector2(739, 259), Vector2(804, 410),
-	Vector2(804, 438), Vector2(226, 438), Vector2(228, 410),
-])
 
 @export var knife_texture: Texture2D
 @export var knife_texture_contact := Vector2.ZERO
@@ -120,9 +119,30 @@ func approach_radius(index: int) -> float:
 	return Session.PAN_TARGET_RADIUS + APPROACH_PADDING * clampf(seconds_left / APPROACH_SECONDS, 0.0, 1.0)
 
 
+func knife_guide_offset(index: int) -> float:
+	var seconds_left: float = _session.note_time(index) - _session.elapsed
+	return KNIFE_GUIDE_SPREAD * clampf(seconds_left / KNIFE_APPROACH_SECONDS, 0.0, 1.0)
+
+
+func count_in_number() -> int:
+	if _session.phase != Session.Phase.COUNT_IN:
+		return 0
+	return Session.COUNT_BEATS - floori(_session.elapsed / Session.BEAT_SECONDS)
+
+
+func knife_feedback_progress() -> float:
+	if _session.phase != Session.Phase.KNIFE or _session.next_note == 0:
+		return 1.0
+	return _feedback_progress()
+
+
 func pan_feedback_progress() -> float:
 	if _session.phase != Session.Phase.PAN or _session.next_note <= Session.NOTES_PER_HALF:
 		return 1.0
+	return _feedback_progress()
+
+
+func _feedback_progress() -> float:
 	var age: float = _session.elapsed - _session.judgement_time
 	return clampf(age / FEEDBACK_SECONDS, 0.0, 1.0)
 
@@ -140,7 +160,7 @@ func _has_point(point: Vector2) -> bool:
 	if not is_instance_valid(_session):
 		return false
 	if _session.phase == Session.Phase.KNIFE:
-		return Geometry2D.is_point_in_polygon(point, _board_surface)
+		return carrot_rect(_slices).grow(CARROT_HIT_MARGIN).has_point(point)
 	if _session.phase == Session.Phase.PAN and _session.next_note < Session.TOTAL_NOTES:
 		return Session.is_over_pan(point) or Session.is_pan_target_hit(_session.next_note, point)
 	return false
@@ -189,17 +209,64 @@ func _draw_board() -> void:
 			var sliced: bool = _cut_started == _last_slice
 			_draw_impact(cut_contact, impact_age / 0.14, GOLD if sliced else CREAM, sliced)
 
+	_draw_board_rhythm()
+
+
+func _draw_board_rhythm() -> void:
+	var position_on_board: Vector2 = cut_contact + BOARD_LABEL_OFFSET
+	var count: int = count_in_number()
+	if count > 0:
+		var beat_age: float = fposmod(_session.elapsed, Session.BEAT_SECONDS)
+		var opacity: float = 1.0 - 0.65 * smoothstep(0.13, Session.BEAT_SECONDS, beat_age)
+		_draw_centered_text(position_on_board, str(count), 38, Color(GOLD, opacity), 7)
+	elif _session.phase == Session.Phase.KNIFE:
+		_draw_knife_guide()
+		var progress: float = knife_feedback_progress()
+		if progress < 1.0:
+			_draw_judgement(position_on_board - Vector2(0, 8.0 * progress), progress)
+
+
+func _draw_knife_guide() -> void:
+	var index: int = _session.next_note
+	if index >= Session.NOTES_PER_HALF:
+		return
+
+	var guide_distance: float = knife_guide_offset(index)
+	var seconds_left: float = _session.note_time(index) - _session.elapsed
+	var at_pulse: bool = absf(seconds_left) <= Session.PERFECT_WINDOW + Session.TIMING_EPSILON
+	var top: Vector2 = cut_contact + Vector2(0, -32)
+	var bottom: Vector2 = cut_contact + Vector2(0, 3)
+	draw_line(top, bottom, Color(DARK, 0.92), 6.0)
+	draw_line(top, bottom, GOLD if at_pulse else Color(CREAM, 0.62), 2.0)
+
+	if seconds_left > KNIFE_APPROACH_SECONDS:
+		return
+	var alpha: float = 1.0 - 0.5 * smoothstep(0.70, KNIFE_APPROACH_SECONDS, seconds_left)
+	var tint := Color(GOLD if at_pulse else CREAM, alpha)
+	for side: float in [-1.0, 1.0]:
+		var upper: Vector2 = (top + Vector2(side * guide_distance, 0)).round()
+		var lower: Vector2 = (bottom + Vector2(side * guide_distance, 0)).round()
+		var end_cap := Vector2(-side * minf(8.0, guide_distance), 0)
+		var bracket := PackedVector2Array([upper + end_cap, upper, lower, lower + end_cap])
+		draw_polyline(bracket, Color(DARK, alpha), 7.0)
+		draw_polyline(bracket, tint, 3.0)
+
+
+func carrot_rect(slices: int) -> Rect2:
+	# Leave the cut end under the blade as the carrot gets shorter.
+	var width: float = carrot_size.x - slices * CARROT_ADVANCE_PER_CUT
+	var origin: Vector2 = (cut_contact + Vector2(-width, 5.0 - carrot_size.y)).round()
+	return Rect2(origin, Vector2(width, carrot_size.y))
+
 
 func _draw_carrot(slices: int) -> void:
 	if not carrot_texture or not carrot_region.has_area():
 		return
 
-	# Keep the freshly cut end under the blade and slide the rest forward.
-	var width: float = carrot_size.x - slices * CARROT_ADVANCE_PER_CUT
+	var visible_carrot: Rect2 = carrot_rect(slices)
 	var source: Rect2 = carrot_region
-	source.size.x *= width / carrot_size.x
-	var origin: Vector2 = (cut_contact + Vector2(-width, 5.0 - carrot_size.y)).round()
-	draw_texture_rect_region(carrot_texture, Rect2(origin, Vector2(width, carrot_size.y)), source)
+	source.size.x *= visible_carrot.size.x / carrot_size.x
+	draw_texture_rect_region(carrot_texture, visible_carrot, source)
 
 
 func _draw_carrot_slice(index: int, progress: float) -> void:
@@ -274,20 +341,7 @@ func _draw_pan_feedback() -> void:
 		return
 	var center: Vector2 = Session.pan_target(_session.next_note - 1)
 	var opacity: float = 1.0 - smoothstep(0.53, 1.0, progress)
-	var text: String
-	var tint: Color
-	match _session.last_judgement:
-		Session.Judgement.PERFECT:
-			text = "Perfecto"
-			tint = GOLD
-		Session.Judgement.GOOD:
-			text = "Bien"
-			tint = CREAM
-		Session.Judgement.MISS:
-			text = "Fallo"
-			tint = GOLD.lerp(RED, clampf(progress * 3.0, 0.0, 1.0))
-		_:
-			return
+	var tint: Color = _judgement_color(progress)
 	var ripple_radius: float = Session.PAN_TARGET_RADIUS + 17.0 * progress
 	if _session.last_judgement == Session.Judgement.MISS:
 		ripple_radius = Session.PAN_TARGET_RADIUS - 4.0 * progress
@@ -304,7 +358,32 @@ func _draw_pan_feedback() -> void:
 		var next_offset: Vector2 = Session.pan_target(_session.next_note) - center
 		if absf(next_offset.x) > 45.0:
 			label_offset.x = -signf(next_offset.x) * 51.0
-	_draw_centered_text(center + label_offset, text, 25, Color(tint, opacity), 6)
+	_draw_judgement(center + label_offset, progress)
+
+
+func _draw_judgement(center: Vector2, progress: float) -> void:
+	var text: String
+	match _session.last_judgement:
+		Session.Judgement.PERFECT:
+			text = "Perfecto"
+		Session.Judgement.GOOD:
+			text = "Bien"
+		Session.Judgement.MISS:
+			text = "Fallo"
+		_:
+			return
+	var opacity: float = 1.0 - smoothstep(0.53, 1.0, progress)
+	_draw_centered_text(center, text, 25, Color(_judgement_color(progress), opacity), 6)
+
+
+func _judgement_color(progress: float) -> Color:
+	match _session.last_judgement:
+		Session.Judgement.PERFECT:
+			return GOLD
+		Session.Judgement.MISS:
+			return GOLD.lerp(RED, clampf(progress * 3.0, 0.0, 1.0))
+		_:
+			return CREAM
 
 
 func _draw_target(index: int) -> void:

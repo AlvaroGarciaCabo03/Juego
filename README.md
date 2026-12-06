@@ -6,12 +6,12 @@ Prototipo en Godot 4.7.2 y GDScript. La jornada consiste en dos minijuegos que s
 
 1. Importa `project.godot` en Godot y pulsa **F5** para abrir `scenes/kitchen.tscn`.
 2. Inicia una jornada y escucha los cuatro pulsos de entrada.
-3. **Cuchillo:** haz clic en la tabla (o pulsa **Espacio**) al ritmo de la guía junto al ingrediente. La mano baja el cuchillo y los aciertos separan rodajas.
+3. **Cuchillo:** haz clic en la zanahoria (o pulsa **Espacio**) cuando las marcas se junten sobre la zanahoria. La mano baja el cuchillo y los aciertos separan rodajas.
 4. **Sartén:** pulsa el círculo numerado cuando se cierre su aro. El punto pequeño anticipa el siguiente destino. La cuchara arrastra comida y el juicio aparece junto al golpe.
 5. Al acabar, **Sirve y cobra**. El resultado de ambos minijuegos determina los platos y el dinero.
 6. Al entregar el plato se abre una pantalla propia del árbol de mejoras. Compra niveles y pulsa **Siguiente jornada** para volver a la cocina.
 
-Las estaciones cambian automáticamente con un fundido breve; no hay barra inferior. La zanahoria utiliza sprites propios y pierde una sección con cada corte acertado.
+Durante la jornada no hay paneles laterales, puntos ni contadores: solo el engranaje y las señales sobre los alimentos. Las estaciones cambian automáticamente con un fundido visible de 400 ms; no hay barra inferior. La zanahoria utiliza sprites propios y pierde una sección con cada corte acertado.
 
 La prueba dura 21,6 segundos, con cuatro pulsos de entrada y dos mitades de 16 pulsos, de 9,6 segundos cada una. Cada mitad tiene ocho notas. Cada nota puntúa una vez. Mantener una tecla cuenta como una pulsación. Pulsar junto al círculo, dentro de la comida y de la ventana rítmica, falla esa nota. Pulsar fuera de tiempo no la consume.
 
@@ -58,6 +58,7 @@ godot --headless --path . --script res://tests/gameplay_smoke.gd
 godot --headless --path . --script res://tests/integrated_smoke.gd
 godot --headless --path . --script res://tests/pan_presentation_smoke.gd
 godot --headless --path . --script res://tests/typography_smoke.gd
+godot --headless --path . --script res://tests/immersive_smoke.gd
 godot --headless --path . --script res://tests/version_reset_smoke.gd
 godot --headless --path . --script res://tests/navigation_smoke.gd
 godot --headless --path . --script res://tests/pause_smoke.gd
@@ -74,7 +75,7 @@ El prototipo alternativo de ingredientes y técnicas se puede abrir ejecutando `
 
 Los minijuegos e indicadores se dibujan sobre la cocina. El árbol utiliza su propia escena opaca, con las ramas conectadas y el resumen del servicio. La fuente Pixelify Sans usa la licencia OFL incluida. El juego funciona localmente con Godot.
 
-Capturas de esta versión: [Tabla](docs/visual-zanahoria.png) · [Cortes](docs/visual-cortes.png) · [Sartén](docs/visual-sarten.png) · [Remover y juicio](docs/visual-remover.png) · [Servicio](docs/visual-servicio.png).
+Capturas de esta versión: [Guía sobre la zanahoria](docs/inmersivo-zanahoria.png) · [Corte](docs/inmersivo-contacto.png) · [Transición](docs/inmersivo-transicion.png) · [Sartén](docs/inmersivo-sarten.png) · [Servicio](docs/inmersivo-servicio.png).
 
 Capturas de la versión anterior: [Cuchillo levantado](docs/integrado-cuchillo-arriba.png) · [Corte](docs/integrado-corte.png) · [Círculo de sartén](docs/integrado-sarten.png) · [Remover](docs/integrado-remover.png) · [Cocina y engranaje](docs/pausa-arbol-cocina.png) · [Servicio](docs/pausa-arbol-servicio.png) · [Árbol de mejoras](docs/pausa-arbol-mejoras.png) · [Pausa](docs/pausa-arbol-pausa.png)
 
